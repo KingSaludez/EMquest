@@ -52,7 +52,34 @@ The `build/`, `.dart_tool/`, `releases/`, and `apk_share/` folders are ignored.
 
 ---
 
-## 2. Android APK
+## 2. Vercel web deployment
+
+The repository is connected to Vercel through GitHub. The project includes:
+
+- `vercel.json` - Vercel build settings.
+- `tool/vercel_build.sh` - installs Flutter 3.47.5 when needed, runs
+  `flutter pub get`, and builds the web app.
+
+Vercel settings:
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | Other |
+| Root directory | `.` |
+| Install command | Handled by `vercel.json` |
+| Build command | `bash tool/vercel_build.sh` |
+| Output directory | `build/web` |
+
+Every push to the connected production branch should trigger a new Vercel
+deployment. The public URL is shown in the Vercel project dashboard.
+
+The web app still uses local per-device storage. Hosting it online does not add
+shared accounts or cross-device progress; that requires a backend connected at
+`AuthService` and `AppStore`.
+
+---
+
+## 3. Android APK
 
 ### Current APK
 
@@ -124,10 +151,11 @@ gh release create v1.0.0-beta.14 `
 
 ---
 
-## 3. Final submission checklist
+## 4. Final submission checklist
 
 - [ ] GitHub repository is public or shared with the instructor.
 - [ ] Repository includes source code and documentation.
+- [ ] Vercel deployment is live and opens the EMQuest web app.
 - [ ] `README.md` explains the app, accounts, build, and test commands.
 - [ ] `docs/` includes the HCI document and knowledge base.
 - [ ] APK is attached to a GitHub Release or submitted directly.
@@ -138,7 +166,7 @@ gh release create v1.0.0-beta.14 `
 
 ---
 
-## 4. Verification commands
+## 5. Verification commands
 
 ```powershell
 flutter analyze --no-pub

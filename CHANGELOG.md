@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added Vercel web deployment configuration.
+- Added a pinned Flutter build script for Vercel.
+
 ## 1.0.0-beta.14+15
 
 - Upgraded the EM Simulator into a basic PhET-style interactive lab.

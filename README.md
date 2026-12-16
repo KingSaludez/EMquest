@@ -85,7 +85,8 @@ EMQuest — Open App
 
 The source code and documentation are committed to Git. The Android APK is a
 release artifact and is intentionally not committed to the source repository.
-See `docs/DEPLOYMENT.md` for the submission checklist.
+The web build is configured for Vercel through `vercel.json` and
+`tool/vercel_build.sh`. See `docs/DEPLOYMENT.md` for the submission checklist.
 
 ## Run it
 
