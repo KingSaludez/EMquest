@@ -1,0 +1,42 @@
+# Changelog
+
+## 1.0.0-beta.14+15
+
+- Upgraded the EM Simulator into a basic PhET-style interactive lab.
+- Added draggable positive and negative charges.
+- Added dipole, like-charge, single-positive, and single-negative presets.
+- Added selected-charge strength control and charge-sign flipping.
+- Added optional field vector arrows; field lines remain on by default.
+- Added a movable amber test probe with a live field readout.
+- Added probe release motion with start/stop control.
+- Added dynamic "Try this" prompts based on the current charge setup.
+- Connected the simulator to the current quest week with an optional context label.
+- Improved the Circuit Lab with animated current, bulb brightness, and live current/power feedback.
+
+## 1.0.0-beta.13+14
+
+- Finalized deployment build.
+- Added full simulator coverage to the automated tests.
+
+## 1.0.0-beta.12+13
+
+- Added full sequential progression.
+- Locked dashboard learning tools until Week 1 mastery.
+- Locked each quest stage until the previous stage is completed.
+- Persisted Learn, Explore, and Simulate completion per student and week.
+
+## 1.0.0-beta.11+12
+
+- Added theme-aware branded backdrops.
+- Light mode uses a white diamond-lattice background.
+- Dark mode keeps the blue cosmic night-sky gradient.
+- Improved light-mode readability on the login screen and dashboard avatar labels.
+
+## 1.0.0-beta.10+11
+
+- Added the complete 8-week EMQuest campaign.
+- Added 8 campaign lessons and 8 campaign assessments.
+- Added 43 multiple-choice questions.
+- Added the Week 8 sentence-completion task.
+- Added 80% mastery gates, badges, best-attempt tracking, and retry-missed questions.
+- Added the quest map, weekly stage flow, and badge case.

@@ -1,0 +1,376 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/em_content.dart';
+import '../data/quest_content.dart';
+import '../models/models.dart';
+
+/// Local persistence backing the mock EMQuest "online system".
+///
+/// Everything is JSON-encoded into SharedPreferences so the whole
+/// workflow (accounts, teacher-managed content, groups, scores)
+/// survives restarts. Swap this class for a REST/Firebase client
+/// later without touching the UI.
+class AppStore {
+  AppStore._();
+  static final AppStore instance = AppStore._();
+
+  static const _kAccounts = 'emq.accounts';
+  static const _kProgress = 'emq.progress';
+  static const _kGroups = 'emq.groups';
+  static const _kLessons = 'emq.lessons';
+  static const _kAssessments = 'emq.assessments';
+  static const _kChallenges = 'emq.challenges';
+  static const _kQuestStages = 'emq.questStages';
+  static const _kSeeded = 'emq.seeded';
+  static const _kContentVersion = 'emq.contentVersion';
+  static const _currentContentVersion = 2;
+  static const _kRememberedUsername = 'emq.rememberedUsername';
+  static const _kThemeMode = 'emq.themeMode';
+  static const _kSoundEnabled = 'emq.soundEnabled';
+
+  late SharedPreferences _prefs;
+
+  /// Current theme mode (light/dark/system)
+  ThemeMode themeMode = ThemeMode.system;
+
+  /// Whether sound effects are enabled
+  bool soundEnabled = true;
+
+  /// Notifies the app whenever the theme mode changes.
+  final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(
+    ThemeMode.system,
+  );
+
+  List<Account> accounts = [];
+  List<ProgressEntry> progress = [];
+  List<Group> groups = [];
+  List<Lesson> lessons = [];
+  List<Assessment> assessments = [];
+  List<Challenge> challenges = [];
+
+  /// Completed quest stages, keyed by `studentId|weekId`.
+  Map<String, Set<String>> questStages = {};
+
+  /// Loads stored data, seeding the demo curriculum and accounts once.
+  Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
+
+    if (!(_prefs.getBool(_kSeeded) ?? false)) {
+      lessons = List.of(kLessons);
+      assessments = List.of(kAssessments);
+      challenges = List.of(kChallenges);
+      progress = [];
+      groups = [];
+      questStages = {};
+      themeMode = ThemeMode.system;
+      themeNotifier.value = ThemeMode.system;
+      soundEnabled = true;
+      accounts = [
+        Account(
+          id: 'acc-teacher',
+          username: 'teacher',
+          password: 'quest123',
+          displayName: 'Prof. Ampere',
+          role: Role.teacher,
+        ),
+        for (final (i, name) in const ['Ada', 'Ben', 'Cleo', 'Dmitri'].indexed)
+          Account(
+            id: 'acc-student-$i',
+            username: 'student${i + 1}',
+            password: 'quest123',
+            displayName: name,
+            role: Role.student,
+          ),
+      ];
+      await _persistAll();
+      await _prefs.setBool(_kSeeded, true);
+      await _prefs.setInt(_kContentVersion, _currentContentVersion);
+      return;
+    }
+
+    accounts = _readList(_kAccounts, Account.fromMap);
+    progress = _readList(_kProgress, ProgressEntry.fromMap);
+    groups = _readList(_kGroups, Group.fromMap);
+    lessons = _readList(_kLessons, Lesson.fromMap);
+    assessments = _readList(_kAssessments, Assessment.fromMap);
+    challenges = _readList(_kChallenges, Challenge.fromMap);
+    questStages = _readQuestStages();
+
+    // Existing installs get the campaign content once. A version marker
+    // means deleted quests stay deleted instead of reappearing each launch.
+    final contentVersion = _prefs.getInt(_kContentVersion) ?? 1;
+    if (contentVersion < _currentContentVersion) {
+      final lessonIds = lessons.map((l) => l.id).toSet();
+      for (final lesson in kQuestLessons) {
+        if (!lessonIds.contains(lesson.id)) lessons.add(lesson);
+      }
+      final assessmentIds = assessments.map((a) => a.id).toSet();
+      for (final assessment in kQuestAssessments) {
+        if (!assessmentIds.contains(assessment.id)) {
+          assessments.add(assessment);
+        }
+      }
+      await _persistAll();
+      await _prefs.setInt(_kContentVersion, _currentContentVersion);
+    }
+
+    // Load theme and sound settings
+    final themeIndex = _prefs.getInt(_kThemeMode);
+    if (themeIndex != null) {
+      themeMode = ThemeMode.values[themeIndex];
+    }
+    themeNotifier.value = themeMode;
+    soundEnabled = _prefs.getBool(_kSoundEnabled) ?? true;
+  }
+
+  List<T> _readList<T>(String key, T Function(Map<String, dynamic>) from) {
+    final raw = _prefs.getString(key);
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List)
+        .map((e) => from(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Map<String, Set<String>> _readQuestStages() {
+    final raw = _prefs.getString(_kQuestStages);
+    if (raw == null) return {};
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    return decoded.map(
+      (key, value) => MapEntry(key, (value as List).cast<String>().toSet()),
+    );
+  }
+
+  Future<void> _persistAll() async {
+    await _prefs.setString(
+      _kAccounts,
+      jsonEncode(accounts.map((a) => a.toMap()).toList()),
+    );
+    await _prefs.setString(
+      _kProgress,
+      jsonEncode(progress.map((p) => p.toMap()).toList()),
+    );
+    await _prefs.setString(
+      _kGroups,
+      jsonEncode(groups.map((g) => g.toMap()).toList()),
+    );
+    await _prefs.setString(
+      _kLessons,
+      jsonEncode(lessons.map((l) => l.toMap()).toList()),
+    );
+    await _prefs.setString(
+      _kAssessments,
+      jsonEncode(assessments.map((a) => a.toMap()).toList()),
+    );
+    await _prefs.setString(
+      _kChallenges,
+      jsonEncode(challenges.map((c) => c.toMap()).toList()),
+    );
+    await _prefs.setString(
+      _kQuestStages,
+      jsonEncode(
+        questStages.map((key, value) => MapEntry(key, value.toList())),
+      ),
+    );
+    await _prefs.setInt(_kThemeMode, themeMode.index);
+    await _prefs.setBool(_kSoundEnabled, soundEnabled);
+  }
+
+  // ---- Accounts -----------------------------------------------------------
+
+  Account? findAccountByUsername(String username) {
+    final q = username.trim().toLowerCase();
+    for (final a in accounts) {
+      if (a.username.toLowerCase() == q) return a;
+    }
+    return null;
+  }
+
+  List<Account> get students =>
+      accounts.where((a) => a.role == Role.student).toList();
+
+  Future<void> addAccount(Account account) async {
+    accounts.add(account);
+    await _persistAll();
+  }
+
+  // ---- Progress -----------------------------------------------------------
+
+  List<ProgressEntry> progressFor(String studentId) =>
+      progress.where((p) => p.studentId == studentId).toList()
+        ..sort((a, b) => b.when.compareTo(a.when));
+
+  Future<void> addProgress(ProgressEntry entry) async {
+    progress.add(entry);
+    await _persistAll();
+  }
+
+  // ---- Quest stage progress ----------------------------------------------
+
+  String _questStageKey(String studentId, String weekId) =>
+      '$studentId|$weekId';
+
+  Set<String> questStagesFor(String studentId, String weekId) =>
+      Set.unmodifiable(
+        questStages[_questStageKey(studentId, weekId)] ?? const <String>{},
+      );
+
+  bool isQuestStageComplete(String studentId, String weekId, String stage) =>
+      questStagesFor(studentId, weekId).contains(stage);
+
+  Future<void> completeQuestStage(
+    String studentId,
+    String weekId,
+    String stage,
+  ) async {
+    final key = _questStageKey(studentId, weekId);
+    final stages = questStages.putIfAbsent(key, () => <String>{});
+    if (!stages.add(stage)) return;
+    await _persistAll();
+  }
+
+  // ---- Groups -------------------------------------------------------------
+
+  Group? groupForStudent(String studentId) {
+    for (final g in groups) {
+      if (g.memberIds.contains(studentId)) return g;
+    }
+    return null;
+  }
+
+  Future<void> addGroup(Group group) async {
+    groups.add(group);
+    await _persistAll();
+  }
+
+  Future<void> deleteGroup(String id) async {
+    groups.removeWhere((g) => g.id == id);
+    await _persistAll();
+  }
+
+  Future<void> updateGroupMembers(String id, List<String> memberIds) async {
+    final i = groups.indexWhere((g) => g.id == id);
+    if (i == -1) return;
+    groups[i] = Group(id: id, name: groups[i].name, memberIds: memberIds);
+    await _persistAll();
+  }
+
+  // ---- Remembered username -------------------------------------------------
+
+  String? get rememberedUsername => _prefs.getString(_kRememberedUsername);
+
+  Future<void> setRememberedUsername(String? username) async {
+    if (username == null) {
+      await _prefs.remove(_kRememberedUsername);
+    } else {
+      await _prefs.setString(_kRememberedUsername, username);
+    }
+  }
+
+  // ---- Teacher content management ---------------------------------------
+
+  Future<void> setLessonEnabled(String id, bool enabled) async {
+    final i = lessons.indexWhere((l) => l.id == id);
+    lessons[i] = lessons[i].copyWith(enabled: enabled);
+    await _persistAll();
+  }
+
+  Future<void> addLesson(Lesson lesson) async {
+    lessons.add(lesson);
+    await _persistAll();
+  }
+
+  Future<void> updateLesson(Lesson lesson) async {
+    final i = lessons.indexWhere((l) => l.id == lesson.id);
+    if (i == -1) return;
+    lessons[i] = lesson;
+    await _persistAll();
+  }
+
+  Future<void> deleteLesson(String id) async {
+    lessons.removeWhere((l) => l.id == id);
+    await _persistAll();
+  }
+
+  Future<void> setAssessmentEnabled(String id, bool enabled) async {
+    final i = assessments.indexWhere((a) => a.id == id);
+    assessments[i] = assessments[i].copyWith(enabled: enabled);
+    await _persistAll();
+  }
+
+  Future<void> addAssessment(Assessment assessment) async {
+    assessments.add(assessment);
+    await _persistAll();
+  }
+
+  Future<void> updateAssessment(Assessment assessment) async {
+    final i = assessments.indexWhere((a) => a.id == assessment.id);
+    if (i == -1) return;
+    assessments[i] = assessment;
+    await _persistAll();
+  }
+
+  Future<void> deleteAssessment(String id) async {
+    assessments.removeWhere((a) => a.id == id);
+    await _persistAll();
+  }
+
+  Future<void> setChallengeEnabled(String id, bool enabled) async {
+    final i = challenges.indexWhere((c) => c.id == id);
+    challenges[i] = challenges[i].copyWith(enabled: enabled);
+    await _persistAll();
+  }
+
+  Future<void> addChallenge(Challenge challenge) async {
+    challenges.add(challenge);
+    await _persistAll();
+  }
+
+  Future<void> updateChallenge(Challenge challenge) async {
+    final i = challenges.indexWhere((c) => c.id == challenge.id);
+    if (i == -1) return;
+    challenges[i] = challenge;
+    await _persistAll();
+  }
+
+  Future<void> deleteChallenge(String id) async {
+    challenges.removeWhere((c) => c.id == id);
+    await _persistAll();
+  }
+
+  // ---- Account updates ----------------------------------------------------
+
+  Future<void> updateAccount(Account account) async {
+    final i = accounts.indexWhere((a) => a.id == account.id);
+    if (i == -1) return;
+    accounts[i] = account;
+    await _persistAll();
+  }
+
+  Future<void> addProgressPoints(String studentId, int points) async {
+    final i = accounts.indexWhere((a) => a.id == studentId);
+    if (i == -1) return;
+    accounts[i] = accounts[i].copyWith(
+      progressPoints: accounts[i].progressPoints + points,
+    );
+    await _persistAll();
+  }
+
+  // ---- Theme & Sound settings ---------------------------------------------
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode = mode;
+    themeNotifier.value = mode;
+    await _prefs.setInt(_kThemeMode, mode.index);
+  }
+
+  Future<void> setSoundEnabled(bool enabled) async {
+    soundEnabled = enabled;
+    await _prefs.setBool(_kSoundEnabled, enabled);
+  }
+
+  String newId(String prefix) =>
+      '$prefix-${DateTime.now().microsecondsSinceEpoch}';
+}

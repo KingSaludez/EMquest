@@ -1,0 +1,92 @@
+import 'package:flutter/material.dart';
+
+import '../services/store.dart';
+
+/// Shows the quick-settings sheet (appearance + sound) as a bottom sheet.
+Future<void> showAppSettingsSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (_) => const AppSettingsSheet(),
+  );
+}
+
+/// Compact settings: light/dark/auto appearance and the sound toggle.
+class AppSettingsSheet extends StatefulWidget {
+  const AppSettingsSheet({super.key});
+
+  @override
+  State<AppSettingsSheet> createState() => _AppSettingsSheetState();
+}
+
+class _AppSettingsSheetState extends State<AppSettingsSheet> {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final store = AppStore.instance;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.settings, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Text('Settings', style: theme.textTheme.titleLarge),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text('Appearance', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.brightness_auto, size: 18),
+                    label: Text('Auto'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.light_mode, size: 18),
+                    label: Text('Light'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.dark_mode, size: 18),
+                    label: Text('Dark'),
+                  ),
+                ],
+                selected: {store.themeMode},
+                onSelectionChanged: (s) async {
+                  await store.setThemeMode(s.first);
+                  setState(() {});
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.volume_up_outlined),
+              title: const Text('Sound effects'),
+              subtitle: const Text('Quiz clicks, correct/wrong chimes'),
+              value: store.soundEnabled,
+              onChanged: (v) async {
+                await store.setSoundEnabled(v);
+                setState(() {});
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
