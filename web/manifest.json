@@ -1,12 +1,14 @@
 {
     "name": "EMQuest",
     "short_name": "EMQuest",
+    "id": "/",
+    "scope": "/",
     "start_url": ".",
+    "lang": "en",
     "display": "standalone",
     "background_color": "#0B1026",
-    "theme_color": "#0B1026",
+    "theme_color": "#3949AB",
     "description": "Learn electricity and magnetism with lessons, quizzes, and team battles.",
-    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {
