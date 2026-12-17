@@ -52,7 +52,7 @@ or the Vercel environment used by the client.
 
 ## 5. First accounts
 
-After the integration is connected, create the first teacher account through
-the app's Create Account screen. Then create student accounts or let students
-register. Existing local-only accounts are not migrated automatically because
-their passwords must be re-entered through Supabase Auth.
+Create the first teacher account through the app's Create Account screen.
+Then create student accounts or let students register. Existing local-only
+accounts are not migrated automatically because their passwords must be
+re-entered through Supabase Auth.

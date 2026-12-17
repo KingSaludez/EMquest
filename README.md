@@ -164,8 +164,18 @@ lib/
 
 Everything network-shaped lives behind two seams:
 
-- `AuthService` — swap the simulated latency for real API calls
-- `AppStore` — swap SharedPreferences for REST/Firebase/Supabase
+- `AuthService` - swap the simulated latency for real API calls
+- `AppStore` - swap SharedPreferences for REST/Firebase/Supabase
+
+A Supabase backend is now wired in for builds that provide:
+
+```powershell
+--dart-define=SUPABASE_URL=https://rnepbfpiqpqueuitecog.supabase.co
+--dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+```
+
+Without those values the app keeps using the local mock backend. See
+`docs/SUPABASE_SETUP.md` for the database schema and project setup.
 
 The group answer feed already models live multiplayer semantics
 (first answer wins, everyone sees each submission), so a real-time

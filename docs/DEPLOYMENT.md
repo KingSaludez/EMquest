@@ -73,9 +73,18 @@ Vercel settings:
 Every push to the connected production branch should trigger a new Vercel
 deployment. The public URL is shown in the Vercel project dashboard.
 
-The web app still uses local per-device storage. Hosting it online does not add
-shared accounts or cross-device progress; that requires a backend connected at
-`AuthService` and `AppStore`.
+For the Supabase backend, add these environment variables in Vercel:
+
+```text
+SUPABASE_URL=https://rnepbfpiqpqueuitecog.supabase.co
+SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+```
+
+Do not add a `service_role` or secret key to Vercel.
+
+The web app still uses local per-device storage when Supabase variables are
+missing. Hosting it online does not add shared accounts by itself; the
+Supabase-backed build does.
 
 ---
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config/app_config.dart';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
 import '../../services/store.dart';
@@ -364,8 +365,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Demo — teacher: teacher / quest123\n'
-                        'students: student1…student4 / quest123',
+                        AppConfig.hasSupabase
+                            ? 'Cloud mode - use your EMQuest account'
+                            : 'Demo - teacher: teacher / quest123\n'
+                                  'students: student1...student4 / quest123',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: faint, fontSize: 11),
                       ),

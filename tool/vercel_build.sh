@@ -19,4 +19,6 @@ fi
 flutter --version
 flutter config --enable-web
 flutter pub get
-flutter build web --release
+flutter build web --release \
+  --dart-define="SUPABASE_URL=${SUPABASE_URL:-}" \
+  --dart-define="SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}"

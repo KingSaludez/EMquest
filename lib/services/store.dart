@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config/app_config.dart';
 import '../data/em_content.dart';
 import '../data/quest_content.dart';
 import '../models/models.dart';
@@ -53,6 +55,11 @@ class AppStore {
 
   /// Completed quest stages, keyed by `studentId|weekId`.
   Map<String, Set<String>> questStages = {};
+
+  /// Role of the signed-in account, set by AuthService.
+  Role? currentRole;
+
+  bool get cloudEnabled => AppConfig.hasSupabase;
 
   /// Loads stored data, seeding the demo curriculum and accounts once.
   Future<void> init() async {
@@ -143,7 +150,7 @@ class AppStore {
     );
   }
 
-  Future<void> _persistAll() async {
+  Future<void> _persistAll({bool content = false}) async {
     await _prefs.setString(
       _kAccounts,
       jsonEncode(accounts.map((a) => a.toMap()).toList()),
@@ -176,6 +183,179 @@ class AppStore {
     );
     await _prefs.setInt(_kThemeMode, themeMode.index);
     await _prefs.setBool(_kSoundEnabled, soundEnabled);
+    if (content) await _pushContent();
+  }
+
+  // ---- Supabase sync ------------------------------------------------------
+
+  Future<void> refreshFromCloud() async {
+    if (!cloudEnabled) return;
+    final client = Supabase.instance.client;
+    if (client.auth.currentUser == null) return;
+
+    try {
+      final profileRows = await client.from('profiles').select();
+      final contentRows = await client
+          .from('app_content')
+          .select()
+          .eq('id', 'default')
+          .limit(1);
+      final progressRows = await client.from('progress_entries').select();
+      final stageRows = await client.from('quest_stages').select();
+
+      if (profileRows.isNotEmpty) {
+        accounts = profileRows
+            .map((row) => accountFromProfile(Map<String, dynamic>.from(row)))
+            .toList();
+      }
+
+      if (contentRows.isNotEmpty) {
+        final row = contentRows.first;
+        final cloudLessons = _parseList(row['lessons'], Lesson.fromMap);
+        final cloudAssessments = _parseList(
+          row['assessments'],
+          Assessment.fromMap,
+        );
+        final cloudChallenges = _parseList(
+          row['challenges'],
+          Challenge.fromMap,
+        );
+        final hasContent =
+            cloudLessons.isNotEmpty ||
+            cloudAssessments.isNotEmpty ||
+            cloudChallenges.isNotEmpty;
+        if (hasContent) {
+          lessons = cloudLessons;
+          assessments = cloudAssessments;
+          challenges = cloudChallenges;
+        }
+        groups = _parseList(row['groups'], Group.fromMap);
+      }
+
+      final mergedProgress = {for (final entry in progress) entry.id: entry};
+      for (final row in progressRows) {
+        final entry = ProgressEntry.fromMap(Map<String, dynamic>.from(row));
+        mergedProgress[entry.id] = entry;
+      }
+      progress = mergedProgress.values.toList()
+        ..sort((a, b) => b.when.compareTo(a.when));
+
+      for (final row in stageRows) {
+        final key = '${row['student_id']}|${row['week_id']}';
+        questStages
+            .putIfAbsent(key, () => <String>{})
+            .add(row['stage'] as String);
+      }
+
+      await _persistAll();
+    } catch (_) {
+      // Offline or not authorized yet: keep the local cache.
+    }
+  }
+
+  Account accountFromProfile(Map<String, dynamic> row) {
+    final avatar = row['avatar'] is Map
+        ? Map<String, dynamic>.from(row['avatar'] as Map)
+        : <String, dynamic>{};
+    avatar.addAll({
+      'id': row['id'],
+      'username': row['username'],
+      'password': '',
+      'displayName': row['display_name'],
+      'role': row['role'],
+      'progressPoints': row['progress_points'] ?? 0,
+    });
+    return Account.fromMap(avatar);
+  }
+
+  List<T> _parseList<T>(dynamic raw, T Function(Map<String, dynamic>) from) {
+    if (raw is! List) return [];
+    return raw
+        .whereType<Map>()
+        .map((item) => from(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Future<void> _pushAccount(Account account) async {
+    if (!cloudEnabled) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null || user.id != account.id) return;
+    final avatar = account.toMap()..remove('password');
+    try {
+      await client
+          .from('profiles')
+          .update({
+            'display_name': account.displayName,
+            'avatar': avatar,
+            'progress_points': account.progressPoints,
+          })
+          .eq('id', account.id);
+    } catch (_) {
+      // The local copy remains usable while offline.
+    }
+  }
+
+  Future<void> _pushContent() async {
+    if (!cloudEnabled || currentRole != Role.teacher) return;
+    final client = Supabase.instance.client;
+    if (client.auth.currentUser == null) return;
+    try {
+      await client
+          .from('app_content')
+          .update({
+            'lessons': lessons.map((lesson) => lesson.toMap()).toList(),
+            'assessments': assessments
+                .map((assessment) => assessment.toMap())
+                .toList(),
+            'challenges': challenges
+                .map((challenge) => challenge.toMap())
+                .toList(),
+            'groups': groups.map((group) => group.toMap()).toList(),
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', 'default');
+    } catch (_) {
+      // The teacher can retry while online; local edits are not lost.
+    }
+  }
+
+  Future<void> _pushProgress(ProgressEntry entry) async {
+    if (!cloudEnabled) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null || entry.studentId != user.id) return;
+    try {
+      await client.from('progress_entries').upsert({
+        'id': entry.id,
+        'student_id': entry.studentId,
+        'activity_title': entry.activityTitle,
+        'kind': entry.kind,
+        'score': entry.score,
+        'total': entry.total,
+        'completed_at': entry.when.toUtc().toIso8601String(),
+        'with_members': entry.withMembers,
+        'activity_id': entry.activityId,
+      });
+    } catch (_) {
+      // The attempt stays in the local cache.
+    }
+  }
+
+  Future<void> _pushQuestStage(String weekId, String stage) async {
+    if (!cloudEnabled) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    try {
+      await client.from('quest_stages').insert({
+        'student_id': user.id,
+        'week_id': weekId,
+        'stage': stage,
+      });
+    } catch (_) {
+      // Already present remotely, or offline.
+    }
   }
 
   // ---- Accounts -----------------------------------------------------------
@@ -205,6 +385,7 @@ class AppStore {
   Future<void> addProgress(ProgressEntry entry) async {
     progress.add(entry);
     await _persistAll();
+    await _pushProgress(entry);
   }
 
   // ---- Quest stage progress ----------------------------------------------
@@ -229,6 +410,7 @@ class AppStore {
     final stages = questStages.putIfAbsent(key, () => <String>{});
     if (!stages.add(stage)) return;
     await _persistAll();
+    await _pushQuestStage(weekId, stage);
   }
 
   // ---- Groups -------------------------------------------------------------
@@ -242,19 +424,19 @@ class AppStore {
 
   Future<void> addGroup(Group group) async {
     groups.add(group);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> deleteGroup(String id) async {
     groups.removeWhere((g) => g.id == id);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> updateGroupMembers(String id, List<String> memberIds) async {
     final i = groups.indexWhere((g) => g.id == id);
     if (i == -1) return;
     groups[i] = Group(id: id, name: groups[i].name, memberIds: memberIds);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   // ---- Remembered username -------------------------------------------------
@@ -274,70 +456,70 @@ class AppStore {
   Future<void> setLessonEnabled(String id, bool enabled) async {
     final i = lessons.indexWhere((l) => l.id == id);
     lessons[i] = lessons[i].copyWith(enabled: enabled);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> addLesson(Lesson lesson) async {
     lessons.add(lesson);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> updateLesson(Lesson lesson) async {
     final i = lessons.indexWhere((l) => l.id == lesson.id);
     if (i == -1) return;
     lessons[i] = lesson;
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> deleteLesson(String id) async {
     lessons.removeWhere((l) => l.id == id);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> setAssessmentEnabled(String id, bool enabled) async {
     final i = assessments.indexWhere((a) => a.id == id);
     assessments[i] = assessments[i].copyWith(enabled: enabled);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> addAssessment(Assessment assessment) async {
     assessments.add(assessment);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> updateAssessment(Assessment assessment) async {
     final i = assessments.indexWhere((a) => a.id == assessment.id);
     if (i == -1) return;
     assessments[i] = assessment;
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> deleteAssessment(String id) async {
     assessments.removeWhere((a) => a.id == id);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> setChallengeEnabled(String id, bool enabled) async {
     final i = challenges.indexWhere((c) => c.id == id);
     challenges[i] = challenges[i].copyWith(enabled: enabled);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> addChallenge(Challenge challenge) async {
     challenges.add(challenge);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> updateChallenge(Challenge challenge) async {
     final i = challenges.indexWhere((c) => c.id == challenge.id);
     if (i == -1) return;
     challenges[i] = challenge;
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   Future<void> deleteChallenge(String id) async {
     challenges.removeWhere((c) => c.id == id);
-    await _persistAll();
+    await _persistAll(content: true);
   }
 
   // ---- Account updates ----------------------------------------------------
@@ -347,6 +529,7 @@ class AppStore {
     if (i == -1) return;
     accounts[i] = account;
     await _persistAll();
+    await _pushAccount(account);
   }
 
   Future<void> addProgressPoints(String studentId, int points) async {
@@ -356,6 +539,7 @@ class AppStore {
       progressPoints: accounts[i].progressPoints + points,
     );
     await _persistAll();
+    await _pushAccount(accounts[i]);
   }
 
   // ---- Theme & Sound settings ---------------------------------------------
