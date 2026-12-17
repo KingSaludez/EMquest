@@ -49,6 +49,18 @@ EMQuest — Open App
 | Teacher  | `teacher`      | `quest123`|
 | Students | `student1` … `student4` | `quest123` |
 
+### Install the Android app
+
+Scan this QR code to download the latest APK:
+
+![EMQuest APK download QR](docs/EMQuest-app-download-QR.png)
+
+Direct link:
+[EMQuest-v1.0.0-beta.14.apk](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-v1.0.0-beta.14.apk)
+
+The APK is stored on the `release-assets` branch so the source branch stays
+clean.
+
 ## Features
 
 - **8-week EMQuest campaign** — the full class curriculum as weekly quests:
