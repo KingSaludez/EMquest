@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
 import '../../services/quest_progress.dart';
+import '../../services/sound_service.dart';
 import 'quest_week_screen.dart';
 
 /// The eight-week campaign map. Weeks unlock one at a time at 80% mastery.
@@ -23,6 +24,7 @@ class _QuestMapScreenState extends State<QuestMapScreen> {
   }
 
   void _lockedMessage(QuestWeek week) {
+    SoundService.instance.wrong();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

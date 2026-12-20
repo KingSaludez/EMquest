@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
 import '../../services/quest_progress.dart';
+import '../../services/sound_service.dart';
 import '../../services/store.dart';
 import 'lessons_screen.dart';
 import 'quest_stage_screen.dart';
@@ -55,6 +56,7 @@ class _QuestWeekScreenState extends State<QuestWeekScreen> {
     );
     if (!mounted) return;
     setState(_refreshProgress);
+    SoundService.instance.unlock();
   }
 
   Lesson? get _lesson {

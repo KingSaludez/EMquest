@@ -4,7 +4,7 @@
 
 This document teaches another AI everything it needs to know about **EMQuest** before helping write a full Human-Computer Interaction (HCI) UI document, technical documentation, thesis section, user manual, or presentation. It describes what the app is, who uses it, what each screen does, how the learning progression works, what technologies it uses, and what rules must not be broken.
 
-The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.15+16**.
+The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.16+17**.
 
 ---
 
@@ -89,6 +89,8 @@ Student display names: **Ada, Ben, Cleo, Dmitri**
 ```text
 lib/
   main.dart
+  config/
+    app_config.dart
   data/
     em_content.dart
     quest_content.dart
@@ -98,6 +100,7 @@ lib/
   services/
     auth_service.dart
     quest_progress.dart
+    sound_service.dart
     store.dart
   screens/
     welcome_screen.dart
@@ -113,6 +116,7 @@ lib/
       practice_screen.dart
       mode_screen.dart
       simulator_screen.dart
+      spectrum_builder.dart
       scores_screen.dart
       profile_screen.dart
     teacher/
@@ -134,12 +138,16 @@ lib/
     settings_sheet.dart
 ```
 
-### Architectural seams
-The two intended backend-swap seams are:
-- `AuthService` - replace the simulated latency with real authentication.
-- `AppStore` - replace SharedPreferences with REST, Firebase, Supabase, or another backend.
+Additional top-level folders include `assets/audio/`, `assets/images/`,
+`supabase/schema.sql`, and the deployment/configuration files.
 
-The rest of the UI should not need to know which backend is in use.
+### Architectural seams
+The two backend seams are:
+- `AuthService` - local mock auth or Supabase Auth.
+- `AppStore` - SharedPreferences cache with optional Supabase synchronization.
+
+The rest of the UI does not need to know which backend is in use. Build-time
+`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` values switch on cloud mode.
 
 ---
 
@@ -440,7 +448,7 @@ The avatars are gender-neutral chibi characters inspired by playful block-style 
 
 ## 8. The EM Simulator
 
-The simulator is the only landscape screen. It has two tabs.
+The simulator is the only landscape screen. It has three tabs.
 
 ### 8.1 Electric Field tab
 
@@ -487,6 +495,27 @@ Features:
 - Reset button.
 - Formula reminders.
 - Responsive wide and narrow layouts.
+
+### 8.3 Spectrum Builder tab
+
+Features:
+- Seven draggable wave cards: radio, microwave, infrared, visible, ultraviolet, X-ray, and gamma.
+- Seven wavelength-ordered drop slots.
+- Drag-and-drop placement.
+- Tap-to-select then tap-a-slot alternative.
+- Correct placements lock into the slot.
+- Wrong placements show feedback and do not lock.
+- Animated wave preview whose frequency increases from radio to gamma.
+- Shuffle/reset control.
+- Completion message when all seven waves are placed.
+- Sound feedback for correct, wrong, and completed actions.
+
+### 8.4 Audio feedback
+
+- Short original synthesized tones stored in `assets/audio/`.
+- Tap, correct, wrong, unlock, and complete effects.
+- Controlled by the existing sound toggle in Settings.
+- Audio failures are ignored so unsupported platforms do not break the UI.
 
 ---
 
@@ -583,8 +612,8 @@ Tests cover:
 
 Current status:
 - `flutter analyze --no-pub`: clean.
-- `flutter test --no-pub`: **33 tests passing**.
-- Version: `1.0.0-beta.15+16`.
+- `flutter test --no-pub`: **35 tests passing**.
+- Version: `1.0.0-beta.16+17`.
 
 Useful commands:
 
@@ -600,8 +629,8 @@ flutter build web --release --no-pub
 ## 13. Deployment status and constraints
 
 ### Current artifacts
-- Android APK: `releases\EMQuest-v1.0.0-beta.15.apk`
-- APK SHA-256: `40CC71E0188C3A0F6A8BCEDF72812A4335500ED8BABA95C2242738F7C4C296AB`
+- Android APK: `releases\EMQuest-v1.0.0-beta.16.apk`
+- APK SHA-256: `1EE359BC26BF62639487C1D6BB747F5D38EB0318A2B4FEF1008AD321AB4FCF37`
 - Web build: `build\web`
 - Local web preview can be served on port 8080.
 
@@ -688,6 +717,9 @@ For each interface, include:
 - Duo Mode = exactly 2 members.
 - Group Mode = 3 or more members.
 - The simulator is the only landscape screen.
+- The simulator has Electric Field, Circuit Lab, and Spectrum Builder tabs.
+- The Spectrum Builder is a draggable seven-band EM spectrum puzzle.
+- Short original audio effects play for taps, answers, unlocks, and completion.
 - The app is portrait everywhere else.
 - Progress and content are stored locally by default.
 - A Supabase-backed build shares accounts, content, progress, and quest stages across devices.
@@ -697,8 +729,8 @@ For each interface, include:
 - The visual style is cosmic, playful, and game-like.
 - Avatars are gender-neutral chibi characters.
 - Light mode uses a white patterned backdrop; dark mode uses blue cosmic surfaces on branded screens.
-- The current release is beta 15.
-- The test suite has 33 passing tests.
+- The current release is beta 16.
+- The test suite has 35 passing tests.
 - The analyzer is clean.
 
 ---

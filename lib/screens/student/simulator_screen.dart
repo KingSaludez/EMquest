@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'spectrum_builder.dart';
+
 /// Interactive playground: an electric field lab and a live circuit bench.
 ///
 /// This is the only screen that runs in landscape - it flips the device on
@@ -39,12 +41,14 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: 48,
           title: const Text('EM Simulator'),
           bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.center,
             labelPadding: EdgeInsets.symmetric(horizontal: 16),
             tabs: [
               Tab(
@@ -69,6 +73,17 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
                   ],
                 ),
               ),
+              Tab(
+                height: 40,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.graphic_eq, size: 18),
+                    SizedBox(width: 8),
+                    Text('Spectrum'),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -76,6 +91,7 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
           children: [
             FieldExplorer(contextLabel: widget.contextLabel),
             const OhmsLawBench(),
+            const SpectrumBuilder(),
           ],
         ),
       ),

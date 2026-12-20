@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
 import '../../services/quest_progress.dart';
+import '../../services/sound_service.dart';
 import '../../services/store.dart';
 import '../../widgets/app_backdrop.dart';
 import '../../widgets/character_avatar.dart';
@@ -631,11 +632,17 @@ class _MenuPill extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: locked
-            ? () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Complete Week 1 to unlock $label.')),
-              )
-            : onTap,
+        onTap: () {
+          if (locked) {
+            SoundService.instance.wrong();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Complete Week 1 to unlock $label.')),
+            );
+          } else {
+            SoundService.instance.tap();
+            onTap();
+          }
+        },
         borderRadius: BorderRadius.circular(34),
         child: Ink(
           height: 62,

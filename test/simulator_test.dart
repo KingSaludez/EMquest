@@ -1,4 +1,5 @@
 import 'package:educ_app/screens/student/simulator_screen.dart';
+import 'package:educ_app/screens/student/spectrum_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,6 +108,38 @@ void main() {
 
     _surface(tester, const Size(390, 844));
     await _pump(tester, const OhmsLawBench());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('spectrum builder places correct waves and rejects wrong ones', (
+    tester,
+  ) async {
+    _surface(tester, const Size(900, 500));
+    await _pump(tester, const SpectrumBuilder());
+
+    expect(find.byKey(const ValueKey('spectrum-slot-0')), findsOneWidget);
+    expect(find.text('Wave cards'), findsOneWidget);
+
+    await tester.tap(find.text('Visible').first);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('spectrum-slot-3')));
+    await tester.pump();
+    expect(find.text('Correct! Visible Light belongs here.'), findsOneWidget);
+
+    await tester.tap(find.text('Gamma').first);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('spectrum-slot-0')));
+    await tester.pump();
+    expect(find.textContaining('Not quite'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('spectrum builder fits a compact landscape phone', (
+    tester,
+  ) async {
+    _surface(tester, const Size(800, 360));
+    await _pump(tester, const SpectrumBuilder());
+    expect(find.text('Draggable EM Spectrum'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

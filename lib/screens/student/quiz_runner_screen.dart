@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
+import '../../services/sound_service.dart';
 import '../../services/store.dart';
 
 /// Lets a student choose an assessment, then starts it.
@@ -279,6 +280,11 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
       _missed.add(_q);
     }
     _history.add(_feed);
+    if (_groupAnswer == _current.correctIndex) {
+      SoundService.instance.correct();
+    } else {
+      SoundService.instance.wrong();
+    }
   }
 
   void _next() {
@@ -337,6 +343,11 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
           (a) => a.id == student.id,
         );
       }
+    }
+
+    final ratio = _maxScore == 0 ? 0.0 : _totalScore / _maxScore;
+    if (ratio >= widget.masteryTarget) {
+      SoundService.instance.complete();
     }
   }
 
@@ -827,10 +838,16 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
 
   void _submitFinalChallenge() {
     final task = widget.finalTask!;
+    final points = task.pointsFor(_blankChoices);
     setState(() {
-      _bonusPoints = task.pointsFor(_blankChoices);
+      _bonusPoints = points;
       _bonusSubmitted = true;
     });
+    if (points == task.points) {
+      SoundService.instance.correct();
+    } else {
+      SoundService.instance.wrong();
+    }
   }
 
   void _resetFinalChallenge() {

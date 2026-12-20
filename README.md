@@ -58,7 +58,7 @@ Scan this QR code to download the latest Android APK:
 Direct link:
 [Download the latest EMQuest APK](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-latest.apk)
 
-The current Android build is `1.0.0-beta.15`. The APK is stored on the
+The current Android build is `1.0.0-beta.16`. The APK is stored on the
 `release-assets` branch so the source branch stays clean.
 
 ## Features
@@ -77,9 +77,13 @@ The current Android build is `1.0.0-beta.15`. The APK is stored on the
 - **Practice** — short starred drills with instant feedback
 - **Simulator** — a basic PhET-style electric field lab with draggable
   positive/negative charges, presets, charge strength, field lines, optional
-  vector arrows, and a movable/releasable test probe; the Circuit Lab adds
+  vector arrows, and a movable/releasable test probe; a Circuit Lab with
   voltage and resistance sliders, animated current, bulb brightness, and
-  live current/power readouts
+  live current/power readouts; and a draggable electromagnetic-spectrum
+  builder with wavelength slots and wave visualization
+- **Audio feedback** — short original sound effects for taps, correct answers,
+  wrong answers, stage unlocks, and mission completion, controlled by the
+  sound toggle in Settings
 - **Progress** — every attempt is scored and persisted; students see
   charts and history, teachers see class averages and full reports
 - **Teacher tools** — create, edit, publish, delete, and restore lessons,

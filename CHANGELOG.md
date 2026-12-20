@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.16+17
+
+- Added a draggable electromagnetic-spectrum builder to the simulator.
+- Added seven wave cards, wavelength slots, tap-to-place support, and a wave visualization.
+- Added original sound effects for taps, correct answers, wrong answers, unlocks, and completion.
+- Added audio assets and the Settings sound-toggle integration.
+
 ## 1.0.0-beta.15+16
 
 - Added Vercel web deployment configuration.
