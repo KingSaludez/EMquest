@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta.15+16
 
 - Added Vercel web deployment configuration.
 - Added a pinned Flutter build script for Vercel.
 - Added optional Supabase cloud authentication and shared progress sync.
 - Added the Supabase database schema and setup documentation.
+- Added Supabase demo accounts and verified teacher/student permissions.
 - Improved iOS home-screen/PWA metadata.
 
 ## 1.0.0-beta.14+15

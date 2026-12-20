@@ -4,7 +4,7 @@
 
 This document teaches another AI everything it needs to know about **EMQuest** before helping write a full Human-Computer Interaction (HCI) UI document, technical documentation, thesis section, user manual, or presentation. It describes what the app is, who uses it, what each screen does, how the learning progression works, what technologies it uses, and what rules must not be broken.
 
-The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.14+15**.
+The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.15+16**.
 
 ---
 
@@ -23,7 +23,7 @@ EMQuest is an interactive electromagnetism learning environment for students and
 
 The app is designed to feel game-like without sacrificing instructional clarity. Students see a quest map, locked weeks, badges, progress bars, best-attempt scores, and a customizable avatar. Teachers get a dashboard for managing content, teams, monitoring, and reports.
 
-The data layer is local and mock-backed for now. It is intentionally structured so a real online backend can be added later without redesigning the interface.
+The data layer keeps a local mock backend by default and can sync to Supabase when the build provides `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. It is intentionally structured so the online backend can grow without redesigning the interface.
 
 ---
 
@@ -70,10 +70,11 @@ Student display names: **Ada, Ben, Cleo, Dmitri**
 - Dart
 - Material 3
 - SharedPreferences for local JSON persistence
-- No external backend server in the current build
+- Supabase Auth and PostgREST for the optional cloud backend
 
 ### Dependencies
 - `shared_preferences`
+- `supabase_flutter`
 - `cupertino_icons`
 - Dev: `flutter_test`, `flutter_lints`
 
@@ -505,7 +506,7 @@ A content-version marker prevents deleted built-in campaign content from reappea
 
 ## 10. Data and persistence
 
-`AppStore` is a singleton backed by SharedPreferences.
+`AppStore` is a singleton backed by SharedPreferences, with optional Supabase synchronization.
 
 Stored data includes:
 - Accounts
@@ -528,9 +529,10 @@ Important persistence behavior:
 - Existing installs receive campaign content once through a versioned migration.
 - A fresh seed resets in-memory collections so tests and reinitialization behave correctly.
 - `ProgressEntry` stores an optional `activityId`.
-- Data is local to the device.
-- Browser, phone, and Windows do not sync.
-- Swapping `AppStore` for an online backend is the intended next step.
+- Without Supabase configuration, data stays local to the device.
+- With Supabase configured, accounts, shared content, progress entries, and quest stages sync through the project database.
+- Browser, phone, and Windows only share data when all use the same Supabase project.
+- The local cache remains usable if the backend is temporarily offline.
 
 ---
 
@@ -581,8 +583,8 @@ Tests cover:
 
 Current status:
 - `flutter analyze --no-pub`: clean.
-- `flutter test --no-pub`: **32 tests passing**.
-- Version: `1.0.0-beta.14+15`.
+- `flutter test --no-pub`: **33 tests passing**.
+- Version: `1.0.0-beta.15+16`.
 
 Useful commands:
 
@@ -598,8 +600,8 @@ flutter build web --release --no-pub
 ## 13. Deployment status and constraints
 
 ### Current artifacts
-- Android APK: `releases\EMQuest-v1.0.0-beta.14.apk`
-- APK SHA-256: `33E4AD2F13AEA344E4E14C83486119458AC799270BE86E99EED2454BF204E626`
+- Android APK: `releases\EMQuest-v1.0.0-beta.15.apk`
+- APK SHA-256: `40CC71E0188C3A0F6A8BCEDF72812A4335500ED8BABA95C2242738F7C4C296AB`
 - Web build: `build\web`
 - Local web preview can be served on port 8080.
 
@@ -687,23 +689,24 @@ For each interface, include:
 - Group Mode = 3 or more members.
 - The simulator is the only landscape screen.
 - The app is portrait everywhere else.
-- Progress and content are stored locally.
+- Progress and content are stored locally by default.
+- A Supabase-backed build shares accounts, content, progress, and quest stages across devices.
 - Teachers can edit content at runtime.
 - There is no DOCX/file/clipboard content import.
 - The app is built with Flutter and Material 3.
 - The visual style is cosmic, playful, and game-like.
 - Avatars are gender-neutral chibi characters.
 - Light mode uses a white patterned backdrop; dark mode uses blue cosmic surfaces on branded screens.
-- The current release is beta 14.
-- The test suite has 32 passing tests.
+- The current release is beta 15.
+- The test suite has 33 passing tests.
 - The analyzer is clean.
 
 ---
 
 ## 16. Glossary
 
-**AppStore** - Local persistence service backed by SharedPreferences.
-**AuthService** - Mock authentication service with simulated latency.
+**AppStore** - Local persistence service backed by SharedPreferences, with optional Supabase synchronization.
+**AuthService** - Authentication service: local mock mode or Supabase Auth.
 **Badge** - Achievement earned by mastering a campaign week.
 **Campaign** - The eight-week EMQuest curriculum.
 **Duo Mode** - Team quiz mode for exactly two students.

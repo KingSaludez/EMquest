@@ -50,9 +50,25 @@ For the Android APK, rebuild with the same `--dart-define` values.
 Never put the Supabase secret or `service_role` key in the app, the repository,
 or the Vercel environment used by the client.
 
-## 5. First accounts
+## 5. Accounts
 
-Create the first teacher account through the app's Create Account screen.
-Then create student accounts or let students register. Existing local-only
-accounts are not migrated automatically because their passwords must be
-re-entered through Supabase Auth.
+The current Supabase project has the demo accounts:
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Teacher | `teacher` | `quest123` |
+| Students | `student1` ... `student4` | `quest123` |
+
+Create additional accounts through the app's Create Account screen. Existing
+local-only accounts are not migrated automatically because their passwords must
+be re-entered through Supabase Auth.
+
+## 6. Verification status
+
+The current project has been checked end to end:
+
+- Auth sign-up and sign-in succeed.
+- The profile trigger creates rows in `profiles`.
+- The teacher can update `app_content`.
+- A student can insert progress and quest-stage rows.
+- The teacher can read the student's progress and quest stages.

@@ -51,15 +51,15 @@ EMQuest — Open App
 
 ### Install the Android app
 
-Scan this QR code to download the latest APK:
+Scan this QR code to download the latest Android APK:
 
 ![EMQuest APK download QR](docs/EMQuest-app-download-QR.png)
 
 Direct link:
-[EMQuest-v1.0.0-beta.14.apk](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-v1.0.0-beta.14.apk)
+[Download the latest EMQuest APK](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-latest.apk)
 
-The APK is stored on the `release-assets` branch so the source branch stays
-clean.
+The current Android build is `1.0.0-beta.15`. The APK is stored on the
+`release-assets` branch so the source branch stays clean.
 
 ## Features
 
