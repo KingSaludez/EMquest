@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.17+18
+
+- Redesigned the student dashboard with a light card-based layout.
+- Added a navigation rail for wide screens with locked lesson, quiz, practice, and simulation entries.
+- Added an XP header, continue-quest card, activity tiles, campaign progress, badge count, and avatar summary.
+
 ## 1.0.0-beta.16+17
 
 - Added a draggable electromagnetic-spectrum builder to the simulator.

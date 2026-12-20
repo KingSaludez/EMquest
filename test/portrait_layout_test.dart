@@ -66,13 +66,13 @@ void main() {
     expect(find.text('SIMULATION'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('My Profile'),
+      find.text('Customize'),
       260,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.text('Customize'), findsOneWidget);
   });
 
   testWidgets('portrait phone: avatar studio fits above the fold', (
