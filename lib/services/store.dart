@@ -230,11 +230,14 @@ class AppStore {
           challenges = cloudChallenges;
         }
         groups = _parseList(row['groups'], Group.fromMap);
+        if (!hasContent && currentRole == Role.teacher) {
+          await _pushContent();
+        }
       }
 
       final mergedProgress = {for (final entry in progress) entry.id: entry};
       for (final row in progressRows) {
-        final entry = ProgressEntry.fromMap(Map<String, dynamic>.from(row));
+        final entry = _progressFromRow(Map<String, dynamic>.from(row));
         mergedProgress[entry.id] = entry;
       }
       progress = mergedProgress.values.toList()
@@ -266,6 +269,20 @@ class AppStore {
       'progressPoints': row['progress_points'] ?? 0,
     });
     return Account.fromMap(avatar);
+  }
+
+  ProgressEntry _progressFromRow(Map<String, dynamic> row) {
+    return ProgressEntry(
+      id: row['id'] as String,
+      studentId: row['student_id'] as String,
+      activityTitle: row['activity_title'] as String,
+      kind: row['kind'] as String,
+      score: row['score'] as int,
+      total: row['total'] as int,
+      when: DateTime.parse(row['completed_at'] as String),
+      withMembers: (row['with_members'] as List?)?.cast<String>() ?? const [],
+      activityId: row['activity_id'] as String?,
+    );
   }
 
   List<T> _parseList<T>(dynamic raw, T Function(Map<String, dynamic>) from) {
