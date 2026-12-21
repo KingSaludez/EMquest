@@ -1,7 +1,9 @@
+import 'package:educ_app/models/models.dart';
 import 'package:educ_app/screens/teacher/manage_assessments_screen.dart';
 import 'package:educ_app/screens/teacher/manage_challenges_screen.dart';
 import 'package:educ_app/screens/teacher/manage_lessons_screen.dart';
 import 'package:educ_app/screens/teacher/lesson_editor_screen.dart';
+import 'package:educ_app/screens/teacher/groups_screen.dart';
 import 'package:educ_app/services/auth_service.dart';
 import 'package:educ_app/services/store.dart';
 import 'package:flutter/material.dart';
@@ -118,5 +120,47 @@ void main() {
       findsWidgets,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('teacher edits and deletes a group', (tester) async {
+    await _seedTeacher();
+    final students = AppStore.instance.students.take(2).toList();
+    await AppStore.instance.addGroup(
+      Group(
+        id: 'group-test',
+        name: 'Team Test',
+        memberIds: students.map((s) => s.id).toList(),
+      ),
+    );
+
+    await tester.pumpWidget(const MaterialApp(home: GroupsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Team Test'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Team Edited');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(AppStore.instance.groups.first.name, 'Team Edited');
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(AppStore.instance.groups, isEmpty);
+  });
+
+  testWidgets('teacher can view a local student password', (tester) async {
+    await _seedTeacher();
+    await tester.pumpWidget(const MaterialApp(home: GroupsScreen()));
+    await tester.pumpAndSettle();
+
+    final eye = find.byIcon(Icons.visibility_outlined).first;
+    await tester.ensureVisible(eye);
+    await tester.tap(eye);
+    await tester.pumpAndSettle();
+
+    expect(find.text('quest123'), findsOneWidget);
   });
 }

@@ -444,6 +444,13 @@ class AppStore {
     await _persistAll(content: true);
   }
 
+  Future<void> updateGroup(Group group) async {
+    final i = groups.indexWhere((g) => g.id == group.id);
+    if (i == -1) return;
+    groups[i] = group;
+    await _persistAll(content: true);
+  }
+
   Future<void> deleteGroup(String id) async {
     groups.removeWhere((g) => g.id == id);
     await _persistAll(content: true);

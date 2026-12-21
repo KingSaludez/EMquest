@@ -9,6 +9,10 @@ class AppConfig {
     'SUPABASE_PUBLISHABLE_KEY',
   );
 
-  static bool get hasSupabase =>
-      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
+  static bool get hasSupabase {
+    if (supabaseUrl.isEmpty || supabasePublishableKey.isEmpty) return false;
+    // A placeholder or malformed key should not be sent to Supabase.
+    return supabasePublishableKey.startsWith('sb_publishable_') ||
+        supabasePublishableKey.startsWith('eyJ');
+  }
 }

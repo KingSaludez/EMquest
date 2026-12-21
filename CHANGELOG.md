@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.22+23
+
+- Added edit and confirmed delete actions to Manage Groups.
+- Added teacher password viewing for local accounts and a clear Supabase limitation message.
+- Added a guard against placeholder Supabase API keys.
+- Updated the repository URL after the GitHub project move.
+- Regenerated the APK download QR code.
+
 ## 1.0.0-beta.21+22
 
 - Added search and social-sharing metadata for the web app.

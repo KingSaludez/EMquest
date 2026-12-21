@@ -33,6 +33,24 @@ class _GroupsScreenState extends State<GroupsScreen> {
     }
   }
 
+  Future<void> _removeFromOtherGroups(
+    Set<String> memberIds, {
+    String? exceptId,
+  }) async {
+    for (final g in AppStore.instance.groups.toList()) {
+      if (g.id == exceptId) continue;
+      if (!g.memberIds.any(memberIds.contains)) continue;
+      final remaining = g.memberIds
+          .where((id) => !memberIds.contains(id))
+          .toList();
+      if (remaining.isEmpty) {
+        await AppStore.instance.deleteGroup(g.id);
+      } else {
+        await AppStore.instance.updateGroupMembers(g.id, remaining);
+      }
+    }
+  }
+
   Future<void> _createGroup() async {
     final students = AppStore.instance.students.where(
       (s) => _selected.contains(s.id),
@@ -68,15 +86,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
     if (name == null || name.trim().isEmpty) return;
 
     // Remove members from any previous group, then add the new group.
-    for (final g in AppStore.instance.groups.toList()) {
-      final overlap = g.memberIds.any(_selected.contains);
-      if (overlap) {
-        await AppStore.instance.updateGroupMembers(
-          g.id,
-          g.memberIds.where((id) => !_selected.contains(id)).toList(),
-        );
-      }
-    }
+    await _removeFromOtherGroups(_selected);
     await AppStore.instance.addGroup(
       Group(
         id: AppStore.instance.newId('group'),
@@ -95,8 +105,158 @@ class _GroupsScreenState extends State<GroupsScreen> {
   }
 
   Future<void> _deleteGroup(Group g) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete group?'),
+        content: Text(
+          'Remove "${g.name}"? Its members will no longer be in this team.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     await AppStore.instance.deleteGroup(g.id);
+    if (!mounted) return;
     setState(_rebuildIndex);
+  }
+
+  Future<void> _editGroup(Group group) async {
+    final name = TextEditingController(text: group.name);
+    final selected = group.memberIds.toSet();
+    final students = AppStore.instance.students;
+
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Edit ${group.name}'),
+          content: SizedBox(
+            width: 430,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: name,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Group name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Members (${selected.length})',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  for (final s in students)
+                    CheckboxListTile(
+                      dense: true,
+                      value: selected.contains(s.id),
+                      onChanged: (value) => setDialogState(() {
+                        if (value == true) {
+                          selected.add(s.id);
+                        } else {
+                          selected.remove(s.id);
+                        }
+                      }),
+                      title: Text(s.displayName),
+                      subtitle: Text('@${s.username}'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final clean = name.text.trim();
+    if (changed != true || !mounted) return;
+    if (clean.isEmpty) {
+      _toast('Give the group a name.');
+      return;
+    }
+    if (selected.length < 2) {
+      _toast('A group needs at least two students.');
+      return;
+    }
+
+    await _removeFromOtherGroups(selected, exceptId: group.id);
+    await AppStore.instance.updateGroup(
+      Group(id: group.id, name: clean, memberIds: selected.toList()),
+    );
+    if (!mounted) return;
+    setState(_rebuildIndex);
+    _toast('Group updated.');
+  }
+
+  void _showPassword(Account account) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Password - ${account.username}'),
+        content: account.password.isEmpty
+            ? const Text(
+                'This account uses Supabase Auth. Passwords are securely hashed '
+                'and cannot be viewed by the teacher. If a student forgets it, '
+                'reset it from the Supabase dashboard or have the student use '
+                'the password reset flow.',
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Username: ${account.username}'),
+                  const SizedBox(height: 10),
+                  const Text('Password:'),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    account.password,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ],
+              ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -150,18 +310,18 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       ),
                       title: Text(g.name),
                       subtitle: Text(
-                        g.memberIds.map(_nameOf).join(', '),
+                        '${g.memberIds.length} members · '
+                        '${g.memberIds.map(_nameOf).join(', ')}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Chip(
-                            label: Text(
-                              '${g.memberIds.length} ${g.memberIds.length == 2 ? '(duo)' : '(group)'}',
-                            ),
-                            visualDensity: VisualDensity.compact,
+                          IconButton(
+                            tooltip: 'Edit group',
+                            onPressed: () => _editGroup(g),
+                            icon: const Icon(Icons.edit_outlined),
                           ),
                           IconButton(
                             tooltip: 'Delete group',
@@ -199,11 +359,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         }),
                         title: Text(s.displayName),
                         subtitle: Text(
-                          _groupOfStudent[s.id] == null
-                              ? 'No group'
-                              : 'In ${_groupOfStudent[s.id]}',
+                          '@${s.username} · '
+                          '${_groupOfStudent[s.id] == null ? 'No group' : 'In ${_groupOfStudent[s.id]}'}',
                         ),
-                        secondary: const Icon(Icons.person_outline),
+                        secondary: IconButton(
+                          tooltip: 'View password',
+                          onPressed: () => _showPassword(s),
+                          icon: const Icon(Icons.visibility_outlined),
+                        ),
                       ),
                   ],
                 ),
