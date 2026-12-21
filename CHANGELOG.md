@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.20+21
+
+- Changed lesson media from URL entry to real file selection.
+- Added image and video uploads to Supabase Storage.
+- Added the `lesson-media` storage bucket setup script.
+- Kept inline image previews and external video playback for students.
+
 ## 1.0.0-beta.19+20
 
 - Added a larger character display to the student dashboard.

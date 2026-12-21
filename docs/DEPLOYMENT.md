@@ -92,14 +92,14 @@ Supabase-backed build does.
 
 ### Current APK
 
-- File: `releases\EMQuest-v1.0.0-beta.19.apk`
+- File: `releases\EMQuest-v1.0.0-beta.20.apk`
 - Also copied to:
-  - `C:\Users\kings\Desktop\EMQuest-v1.0.0-beta.19.apk`
-  - `C:\Users\kings\Downloads\EMQuest-v1.0.0-beta.19.apk`
-- Version: `1.0.0-beta.19+20`
-- Size: 61,914,601 bytes
+  - `C:\Users\kings\Desktop\EMQuest-v1.0.0-beta.20.apk`
+  - `C:\Users\kings\Downloads\EMQuest-v1.0.0-beta.20.apk`
+- Version: `1.0.0-beta.20+21`
+- Size: 62,189,851 bytes
 - SHA-256:
-  `494948C8AD80EC3B12DC0CE357EB206E4242A2C2C6F6208F0886231B2D9D5871`
+  `BC856A2399191DA5BD407A01E6CD26120A92792136F2542C1F78D197C683435A`
 
 ### Rebuild the APK
 
@@ -118,7 +118,7 @@ build\app\outputs\flutter-apk\app-release.apk
 Copy it to a clear name if needed:
 
 ```powershell
-Copy-Item "build\app\outputs\flutter-apk\app-release.apk" "releases\EMQuest-v1.0.0-beta.19.apk"
+Copy-Item "build\app\outputs\flutter-apk\app-release.apk" "releases\EMQuest-v1.0.0-beta.20.apk"
 ```
 
 ### Attach the APK to a GitHub Release
@@ -128,9 +128,9 @@ Copy-Item "build\app\outputs\flutter-apk\app-release.apk" "releases\EMQuest-v1.0
 1. Open the repository on GitHub.
 2. Select **Releases**.
 3. Select **Draft a new release**.
-4. Create a tag such as `v1.0.0-beta.19`.
-5. Title it `EMQuest v1.0.0-beta.19`.
-6. Attach `EMQuest-v1.0.0-beta.19.apk`.
+4. Create a tag such as `v1.0.0-beta.20`.
+5. Title it `EMQuest v1.0.0-beta.20`.
+6. Attach `EMQuest-v1.0.0-beta.20.apk`.
 7. Publish the release.
 
 **Option B: GitHub CLI**
@@ -138,9 +138,9 @@ Copy-Item "build\app\outputs\flutter-apk\app-release.apk" "releases\EMQuest-v1.0
 If `gh` is installed and signed in:
 
 ```powershell
-gh release create v1.0.0-beta.19 `
-  "releases\EMQuest-v1.0.0-beta.19.apk" `
-  --title "EMQuest v1.0.0-beta.19" `
+gh release create v1.0.0-beta.20 `
+  "releases\EMQuest-v1.0.0-beta.20.apk" `
+  --title "EMQuest v1.0.0-beta.20" `
   --notes "EMQuest Android beta with the finalized interactive simulator."
 ```
 
@@ -181,5 +181,5 @@ gh release create v1.0.0-beta.19 `
 flutter analyze --no-pub
 flutter test --no-pub
 flutter build apk --release --no-pub
-Get-FileHash "releases\EMQuest-v1.0.0-beta.19.apk" -Algorithm SHA256
+Get-FileHash "releases\EMQuest-v1.0.0-beta.20.apk" -Algorithm SHA256
 ```

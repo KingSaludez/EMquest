@@ -58,7 +58,7 @@ Scan this QR code to download the latest Android APK:
 Direct link:
 [Download the latest EMQuest APK](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-latest.apk)
 
-The current Android build is `1.0.0-beta.19`. The APK is stored on the
+The current Android build is `1.0.0-beta.20`. The APK is stored on the
 `release-assets` branch so the source branch stays clean.
 
 ## Features
