@@ -4,6 +4,7 @@ import 'package:educ_app/screens/teacher/manage_challenges_screen.dart';
 import 'package:educ_app/screens/teacher/manage_lessons_screen.dart';
 import 'package:educ_app/screens/teacher/lesson_editor_screen.dart';
 import 'package:educ_app/screens/teacher/groups_screen.dart';
+import 'package:educ_app/screens/teacher/manage_students_screen.dart';
 import 'package:educ_app/services/auth_service.dart';
 import 'package:educ_app/services/store.dart';
 import 'package:flutter/material.dart';
@@ -162,5 +163,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('quest123'), findsOneWidget);
+  });
+
+  testWidgets('teacher creates, edits, and deletes a student account', (
+    tester,
+  ) async {
+    await _seedTeacher();
+    await tester.pumpWidget(const MaterialApp(home: ManageStudentsScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('New student'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'New Student');
+    await tester.enterText(find.byType(TextField).at(1), 'newstudent');
+    await tester.enterText(find.byType(TextField).at(2), 'secret1');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    final created = AppStore.instance.accounts.firstWhere(
+      (a) => a.username == 'newstudent',
+    );
+    expect(created.progressPoints, 50);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Renamed Student');
+    await tester.enterText(find.byType(TextField).at(2), 'secret2');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final edited = AppStore.instance.accounts.firstWhere(
+      (a) => a.username == 'newstudent',
+    );
+    expect(edited.displayName, 'Renamed Student');
+    expect(edited.password, 'secret2');
+
+    await tester.tap(find.byIcon(Icons.delete_outline).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await tester.pumpAndSettle();
+
+    expect(
+      AppStore.instance.accounts.any((a) => a.username == 'newstudent'),
+      isFalse,
+    );
   });
 }

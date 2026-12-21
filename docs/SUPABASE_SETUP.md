@@ -25,6 +25,13 @@ The teacher image/video upload uses Supabase Storage.
 This creates the public `lesson-media` bucket with a 50 MB file limit and
 teacher-only upload/update/delete policies.
 
+## 1c. Teacher student-management policies
+
+Run `supabase/teacher_students.sql` once in the SQL Editor. This lets a teacher
+update student display names and remove student profiles from EMQuest.
+Supabase Auth identities remain admin-managed and password changes for other
+users are not possible from the app with a publishable key.
+
 ## 2. Configure authentication
 
 For classroom testing, open:

@@ -14,6 +14,7 @@ import 'groups_screen.dart';
 import 'manage_assessments_screen.dart';
 import 'manage_challenges_screen.dart';
 import 'manage_lessons_screen.dart';
+import 'manage_students_screen.dart';
 import 'monitor_screen.dart';
 import 'reports_screen.dart';
 
@@ -77,6 +78,14 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
     final liveChallenges = store.challenges.where((c) => c.enabled).length;
 
     final tools = <_Tool>[
+      _Tool(
+        icon: Icons.people_alt_rounded,
+        title: 'Manage students',
+        subtitle: 'Create, edit, or remove student accounts',
+        badge: '${students.length} students',
+        colors: const [Color(0xFF5C6BC0), Color(0xFF283593)],
+        page: const ManageStudentsScreen(),
+      ),
       _Tool(
         icon: Icons.menu_book_rounded,
         title: 'Manage lessons',

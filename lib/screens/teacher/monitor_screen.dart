@@ -3,8 +3,28 @@ import 'package:flutter/material.dart';
 import '../../services/store.dart';
 
 /// At-a-glance per-student performance for the whole class.
-class MonitorScreen extends StatelessWidget {
+class MonitorScreen extends StatefulWidget {
   const MonitorScreen({super.key});
+
+  @override
+  State<MonitorScreen> createState() => _MonitorScreenState();
+}
+
+class _MonitorScreenState extends State<MonitorScreen> {
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await AppStore.instance.refreshFromCloud();
+    if (mounted) setState(() => _busy = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +33,22 @@ class MonitorScreen extends StatelessWidget {
     final students = store.students;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Monitor Student Progress')),
+      appBar: AppBar(
+        title: const Text('Monitor Student Progress'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _busy ? null : _refresh,
+            icon: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),

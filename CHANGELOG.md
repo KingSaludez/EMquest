@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-beta.25+26
+
+- Added Manage Students to the teacher dashboard.
+- Added student account creation, name/password editing, and removal.
+- Added cloud student creation through a separate Supabase client.
+- Added teacher profile update/delete policies.
+- Added refresh actions to Manage Groups and Monitor Progress.
+- Moved the student character above the activity tiles.
+- Stabilized the Settings header and music percentage display.
+
 ## 1.0.0-beta.24+25
 
 - Removed the live answer panel from Solo and Practice on phones.

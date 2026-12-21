@@ -39,10 +39,14 @@ class _AppSettingsSheetState extends State<AppSettingsSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Icon(Icons.settings, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text('Settings', style: theme.textTheme.titleLarge),
+                Text(
+                  'Settings',
+                  style: theme.textTheme.titleLarge?.copyWith(height: 1.2),
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -100,6 +104,7 @@ class _AppSettingsSheetState extends State<AppSettingsSheet> {
                 ),
                 Text(
                   '${_musicVolume.round()}%',
+                  textAlign: TextAlign.right,
                   style: theme.textTheme.labelLarge,
                 ),
               ],

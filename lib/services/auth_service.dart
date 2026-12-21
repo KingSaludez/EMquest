@@ -20,7 +20,7 @@ class AuthService {
   Future<void> _simulateNetwork() =>
       Future.delayed(const Duration(milliseconds: 900));
 
-  String _emailFor(String username) {
+  static String emailForUsername(String username) {
     final clean = username.trim().toLowerCase().replaceAll(
       RegExp(r'[^a-z0-9._-]'),
       '_',
@@ -61,7 +61,7 @@ class AuthService {
     final client = sb.Supabase.instance.client;
     try {
       final response = await client.auth.signInWithPassword(
-        email: _emailFor(username),
+        email: emailForUsername(username),
         password: password,
       );
       final user = response.user;
@@ -74,6 +74,7 @@ class AuthService {
           .eq('id', user.id)
           .maybeSingle();
       if (row == null) {
+        await client.auth.signOut();
         throw AuthException(
           'Your account profile is missing. Ask your teacher to check it.',
         );
@@ -163,7 +164,7 @@ class AuthService {
     final client = sb.Supabase.instance.client;
     try {
       final response = await client.auth.signUp(
-        email: _emailFor(clean),
+        email: emailForUsername(clean),
         password: password,
         data: {
           'username': clean,

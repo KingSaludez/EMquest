@@ -218,12 +218,23 @@ class _StudentDashboardState extends State<StudentDashboard> {
                                 const SizedBox(height: 18),
                                 _continueCard(context, nextWeek, allDone, wide),
                                 const SizedBox(height: 18),
+                                Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 620,
+                                    ),
+                                    child: _characterCard(
+                                      context,
+                                      student,
+                                      level,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
                                 _activityGrid(context, activities),
                                 const SizedBox(height: 18),
                                 _lowerCards(
                                   context,
-                                  student,
-                                  level,
                                   completed,
                                   campaign.length,
                                 ),
@@ -459,13 +470,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
     );
   }
 
-  Widget _lowerCards(
-    BuildContext context,
-    Account student,
-    int level,
-    int completed,
-    int totalWeeks,
-  ) {
+  Widget _lowerCards(BuildContext context, int completed, int totalWeeks) {
     final theme = Theme.of(context);
     final progress = totalWeeks == 0 ? 0.0 : completed / totalWeeks;
     final progressCard = _InfoCard(
@@ -532,7 +537,27 @@ class _StudentDashboardState extends State<StudentDashboard> {
       ),
     );
 
-    final characterCard = _InfoCard(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 560) {
+          return Row(
+            children: [
+              Expanded(child: progressCard),
+              const SizedBox(width: 12),
+              Expanded(child: badgesCard),
+            ],
+          );
+        }
+        return Column(
+          children: [progressCard, const SizedBox(height: 12), badgesCard],
+        );
+      },
+    );
+  }
+
+  Widget _characterCard(BuildContext context, Account student, int level) {
+    final theme = Theme.of(context);
+    return _InfoCard(
       child: Row(
         children: [
           Container(
@@ -600,39 +625,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
           ),
         ],
       ),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= 760) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 4,
-                child: Column(
-                  children: [
-                    progressCard,
-                    const SizedBox(height: 12),
-                    badgesCard,
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(flex: 5, child: characterCard),
-            ],
-          );
-        }
-        return Column(
-          children: [
-            characterCard,
-            const SizedBox(height: 12),
-            progressCard,
-            const SizedBox(height: 12),
-            badgesCard,
-          ],
-        );
-      },
     );
   }
 

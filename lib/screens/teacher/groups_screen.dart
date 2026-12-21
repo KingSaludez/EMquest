@@ -18,11 +18,24 @@ class GroupsScreen extends StatefulWidget {
 class _GroupsScreenState extends State<GroupsScreen> {
   final Set<String> _selected = {};
   final Map<String, String> _groupOfStudent = {};
+  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
     _rebuildIndex();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await AppStore.instance.refreshFromCloud();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _rebuildIndex();
+    });
   }
 
   void _rebuildIndex() {
@@ -316,7 +329,22 @@ class _GroupsScreenState extends State<GroupsScreen> {
     final groups = AppStore.instance.groups;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Manage Groups')),
+      appBar: AppBar(
+        title: const Text('Manage Groups'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _busy ? null : _refresh,
+            icon: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _selected.isEmpty ? null : _createGroup,
         icon: const Icon(Icons.group_add),

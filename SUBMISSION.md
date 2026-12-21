@@ -16,9 +16,9 @@ The repository is public and contains:
 ## 2. Android APK
 
 - Required filename: `EMquest.apk`
-- Version: `1.0.0-beta.24+25`
-- Size: 63,175,885 bytes
-- SHA-256: `3AC92F0465E11DB8481F7FB8D20BAEF9B3188591847A36E266D7636065DABA46`
+- Version: `1.0.0-beta.25+26`
+- Size: 63,176,009 bytes
+- SHA-256: `CD5F345C71BD9882B10F98D7C7A2A302CE2B3F51E0AC5E2ED081E2F0289A9CCC`
 
 Local copies:
 
