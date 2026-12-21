@@ -101,7 +101,7 @@ void main() {
     expect(AppStore.instance.assessments.length, before - 1);
   });
 
-  testWidgets('teacher adds image and video media to a lesson section', (
+  testWidgets('teacher lesson editor exposes image and video pickers', (
     tester,
   ) async {
     await _seedTeacher();
@@ -111,18 +111,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final imageField = find.widgetWithText(TextField, 'Image URL (optional)');
-    final videoField = find.widgetWithText(TextField, 'Video URL (optional)');
-    expect(imageField, findsWidgets);
-    expect(videoField, findsWidgets);
-
-    await tester.enterText(imageField.first, 'https://example.com/diagram.png');
-    await tester.enterText(videoField.first, 'https://example.com/video');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-
-    final saved = AppStore.instance.lessons.first.sections.first;
-    expect(saved.imageUrl, 'https://example.com/diagram.png');
-    expect(saved.videoUrl, 'https://example.com/video');
+    expect(find.text('Add image'), findsWidgets);
+    expect(find.text('Add video'), findsWidgets);
+    expect(
+      find.text('Images and videos upload to EMQuest cloud storage.'),
+      findsWidgets,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

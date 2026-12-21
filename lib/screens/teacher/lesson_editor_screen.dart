@@ -1,5 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../config/app_config.dart';
 import '../../models/models.dart';
 import '../../services/store.dart';
 
@@ -130,6 +133,76 @@ class _LessonEditorScreenState extends State<LessonEditorScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  String _mimeFor(String extension) {
+    return switch (extension) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'gif' => 'image/gif',
+      'webp' => 'image/webp',
+      'mp4' => 'video/mp4',
+      'webm' => 'video/webm',
+      'mov' => 'video/quicktime',
+      'm4v' => 'video/x-m4v',
+      _ => 'application/octet-stream',
+    };
+  }
+
+  Future<void> _pickMedia(_SectionDraft draft, {required bool video}) async {
+    if (!AppConfig.hasSupabase) {
+      _toast('File upload needs the Supabase cloud build.');
+      return;
+    }
+    if (draft.uploading) return;
+
+    final extensions = video
+        ? ['mp4', 'webm', 'mov', 'm4v']
+        : ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: extensions,
+    );
+    if (files.isEmpty) return;
+
+    final file = files.single;
+    final bytes = await file.readAsBytes();
+    if (bytes.length > 50 * 1024 * 1024) {
+      _toast('Choose a file smaller than 50 MB.');
+      return;
+    }
+
+    setState(() => draft.uploading = true);
+    try {
+      final extension = (file.extension ?? (video ? 'mp4' : 'png'))
+          .toLowerCase();
+      final safeName = file.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final path = 'lessons/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+      final storage = Supabase.instance.client.storage;
+      await storage
+          .from('lesson-media')
+          .uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: _mimeFor(extension)),
+          );
+      final publicUrl = storage.from('lesson-media').getPublicUrl(path);
+      if (!mounted) return;
+      setState(() {
+        if (video) {
+          draft.videoUrl.text = publicUrl;
+        } else {
+          draft.imageUrl.text = publicUrl;
+        }
+      });
+      _toast(video ? 'Video added.' : 'Image added.');
+    } catch (_) {
+      _toast(
+        'Upload failed. Make sure the lesson-media bucket exists and you are online.',
+      );
+    } finally {
+      if (mounted) setState(() => draft.uploading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -225,6 +298,12 @@ class _LessonEditorScreenState extends State<LessonEditorScreen> {
                     index: i,
                     draft: _sections[i],
                     onRemove: () => _removeSection(i),
+                    onPickImage: () => _pickMedia(_sections[i], video: false),
+                    onPickVideo: () => _pickMedia(_sections[i], video: true),
+                    onRemoveImage: () =>
+                        setState(() => _sections[i].imageUrl.clear()),
+                    onRemoveVideo: () =>
+                        setState(() => _sections[i].videoUrl.clear()),
                   ),
                 ),
               const SizedBox(height: 4),
@@ -256,6 +335,7 @@ class _SectionDraft {
   final TextEditingController body;
   final TextEditingController imageUrl;
   final TextEditingController videoUrl;
+  bool uploading = false;
 
   void dispose() {
     heading.dispose();
@@ -270,11 +350,19 @@ class _SectionCard extends StatelessWidget {
     required this.index,
     required this.draft,
     required this.onRemove,
+    required this.onPickImage,
+    required this.onPickVideo,
+    required this.onRemoveImage,
+    required this.onRemoveVideo,
   });
 
   final int index;
   final _SectionDraft draft;
   final VoidCallback onRemove;
+  final VoidCallback onPickImage;
+  final VoidCallback onPickVideo;
+  final VoidCallback onRemoveImage;
+  final VoidCallback onRemoveVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -333,25 +421,123 @@ class _SectionCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: draft.imageUrl,
-                    keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'Image URL (optional)',
-                      hintText: 'https://example.com/diagram.png',
-                      prefixIcon: Icon(Icons.image_outlined),
-                      border: OutlineInputBorder(),
-                    ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.perm_media_outlined,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Lesson media',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: draft.videoUrl,
-                    keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'Video URL (optional)',
-                      hintText: 'https://youtube.com/watch?v=...',
-                      prefixIcon: Icon(Icons.ondemand_video_outlined),
-                      border: OutlineInputBorder(),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: draft.uploading ? null : onPickImage,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: Text(
+                          draft.imageUrl.text.isEmpty
+                              ? 'Add image'
+                              : 'Replace image',
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: draft.uploading ? null : onPickVideo,
+                        icon: const Icon(Icons.video_library_outlined),
+                        label: Text(
+                          draft.videoUrl.text.isEmpty
+                              ? 'Add video'
+                              : 'Replace video',
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (draft.uploading) ...[
+                    const SizedBox(height: 8),
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Uploading media...',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  if (draft.imageUrl.text.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
+                        children: [
+                          Image.network(
+                            draft.imageUrl.text,
+                            height: 120,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              height: 120,
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              child: const Center(
+                                child: Icon(Icons.broken_image_outlined),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 4,
+                            right: 4,
+                            child: IconButton.filledTonal(
+                              tooltip: 'Remove image',
+                              onPressed: onRemoveImage,
+                              icon: const Icon(Icons.close, size: 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (draft.videoUrl.text.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.ondemand_video, size: 18),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Video attached',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Remove video',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: onRemoveVideo,
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    'Images and videos upload to EMQuest cloud storage.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

@@ -14,6 +14,17 @@ this repository.
 5. Confirm that `profiles`, `app_content`, `progress_entries`, and
    `quest_stages` appear under **Table Editor**.
 
+## 1b. Create the lesson-media storage bucket
+
+The teacher image/video upload uses Supabase Storage.
+
+1. Open **SQL Editor** again.
+2. Paste the contents of `supabase/storage.sql`.
+3. Run it once.
+
+This creates the public `lesson-media` bucket with a 50 MB file limit and
+teacher-only upload/update/delete policies.
+
 ## 2. Configure authentication
 
 For classroom testing, open:
