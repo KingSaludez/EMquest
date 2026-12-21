@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.18+19
+
+- Replaced the spectrum matching game with an open-ended Spectrum Lab.
+- Added two adjustable EM sources with wavelength, amplitude, and phase controls.
+- Added a combined-field waveform and live band, wavelength, frequency, and energy readouts.
+- Added explanations for constructive interference, destructive interference, and beat patterns.
+- Added same-wave, out-of-phase, visible-plus-UV, and radio-plus-gamma presets.
+
 ## 1.0.0-beta.17+18
 
 - Redesigned the student dashboard with a light card-based layout.

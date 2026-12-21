@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'spectrum_builder.dart';
+import 'spectrum_lab.dart';
 
 /// Interactive playground: an electric field lab and a live circuit bench.
 ///
@@ -91,7 +91,7 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
           children: [
             FieldExplorer(contextLabel: widget.contextLabel),
             const OhmsLawBench(),
-            const SpectrumBuilder(),
+            const SpectrumLab(),
           ],
         ),
       ),

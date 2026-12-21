@@ -1,5 +1,5 @@
 import 'package:educ_app/screens/student/simulator_screen.dart';
-import 'package:educ_app/screens/student/spectrum_builder.dart';
+import 'package:educ_app/screens/student/spectrum_lab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -111,35 +111,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('spectrum builder places correct waves and rejects wrong ones', (
+  testWidgets('spectrum lab combines sources and explains interference', (
     tester,
   ) async {
     _surface(tester, const Size(900, 500));
-    await _pump(tester, const SpectrumBuilder());
+    await _pump(tester, const SpectrumLab());
 
-    expect(find.byKey(const ValueKey('spectrum-slot-0')), findsOneWidget);
-    expect(find.text('Wave cards'), findsOneWidget);
+    expect(find.text('Spectrum Lab'), findsOneWidget);
+    expect(find.text('Combined field'), findsOneWidget);
+    expect(find.text('Wave A'), findsOneWidget);
+    expect(find.text('Wave B'), findsOneWidget);
 
-    await tester.tap(find.text('Visible').first);
+    await tester.scrollUntilVisible(find.text('Out of phase'), 200);
+    await tester.tap(find.text('Out of phase'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('spectrum-slot-3')));
-    await tester.pump();
-    expect(find.text('Correct! Visible Light belongs here.'), findsOneWidget);
+    expect(find.textContaining('Destructive interference'), findsOneWidget);
 
-    await tester.tap(find.text('Gamma').first);
+    await tester.scrollUntilVisible(find.text('Radio + Gamma'), 200);
+    await tester.tap(find.text('Radio + Gamma'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('spectrum-slot-0')));
-    await tester.pump();
-    expect(find.textContaining('Not quite'), findsOneWidget);
+    expect(find.textContaining('Different frequencies'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('spectrum builder fits a compact landscape phone', (
-    tester,
-  ) async {
+  testWidgets('spectrum lab fits a compact landscape phone', (tester) async {
     _surface(tester, const Size(800, 360));
-    await _pump(tester, const SpectrumBuilder());
-    expect(find.text('Draggable EM Spectrum'), findsOneWidget);
+    await _pump(tester, const SpectrumLab());
+    expect(find.text('Spectrum Lab'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -28,7 +28,7 @@ The app is used on Android phones/tablets, in a web browser, and on Windows desk
 - No backend server. Persistence is JSON in SharedPreferences.
 - Assets live in `assets/images/`.
 - App name/package: `educ_app`; display name **EMQuest**.
-- Current version: `1.0.0-beta.17+18`.
+- Current version: `1.0.0-beta.18+19`.
 - Seed theme color: `Color(0xFF3949AB)` with light and dark ColorSchemes generated from it.
 - Entry point: `lib/main.dart`; it locks portrait, initializes `AppStore.instance`, then runs `EmQuestApp`.
 

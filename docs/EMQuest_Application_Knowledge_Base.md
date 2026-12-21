@@ -4,7 +4,7 @@
 
 This document teaches another AI everything it needs to know about **EMQuest** before helping write a full Human-Computer Interaction (HCI) UI document, technical documentation, thesis section, user manual, or presentation. It describes what the app is, who uses it, what each screen does, how the learning progression works, what technologies it uses, and what rules must not be broken.
 
-The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.17+18**.
+The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.18+19**.
 
 ---
 
@@ -116,7 +116,7 @@ lib/
       practice_screen.dart
       mode_screen.dart
       simulator_screen.dart
-      spectrum_builder.dart
+      spectrum_lab.dart
       scores_screen.dart
       profile_screen.dart
     teacher/
@@ -496,19 +496,23 @@ Features:
 - Formula reminders.
 - Responsive wide and narrow layouts.
 
-### 8.3 Spectrum Builder tab
+### 8.3 Spectrum Lab tab
 
 Features:
-- Seven draggable wave cards: radio, microwave, infrared, visible, ultraviolet, X-ray, and gamma.
-- Seven wavelength-ordered drop slots.
-- Drag-and-drop placement.
-- Tap-to-select then tap-a-slot alternative.
-- Correct placements lock into the slot.
-- Wrong placements show feedback and do not lock.
-- Animated wave preview whose frequency increases from radio to gamma.
-- Shuffle/reset control.
-- Completion message when all seven waves are placed.
-- Sound feedback for correct, wrong, and completed actions.
+- Two independent EM wave sources.
+- Continuous wavelength slider for each source from radio to gamma.
+- Automatic band classification and representative color.
+- Amplitude control for each source.
+- Phase inversion for each source.
+- Combined-field waveform showing superposition.
+- Separate waveforms for Source A and Source B.
+- Live wavelength, frequency, and photon-energy readouts.
+- Explanations for constructive interference, destructive interference, and
+  beat patterns from different frequencies.
+- Presets: same wave, out of phase, visible plus UV, and radio plus gamma.
+- Spectrum reference strip with A and B markers.
+- Reset control.
+- Compact and wide responsive layouts.
 
 ### 8.4 Audio feedback
 
@@ -613,7 +617,7 @@ Tests cover:
 Current status:
 - `flutter analyze --no-pub`: clean.
 - `flutter test --no-pub`: **35 tests passing**.
-- Version: `1.0.0-beta.17+18`.
+- Version: `1.0.0-beta.18+19`.
 
 Useful commands:
 
@@ -629,8 +633,8 @@ flutter build web --release --no-pub
 ## 13. Deployment status and constraints
 
 ### Current artifacts
-- Android APK: `releases\EMQuest-v1.0.0-beta.17.apk`
-- APK SHA-256: `400E7B599A587F2C7002AA402AD0175C010236C296032ED89145F5E21F77E10A`
+- Android APK: `releases\EMQuest-v1.0.0-beta.18.apk`
+- APK SHA-256: `6EDD9B16A7539B1569F571DC8DE435910134AF593CAC891044F7CBA5D04152CE`
 - Web build: `build\web`
 - Local web preview can be served on port 8080.
 
@@ -717,8 +721,8 @@ For each interface, include:
 - Duo Mode = exactly 2 members.
 - Group Mode = 3 or more members.
 - The simulator is the only landscape screen.
-- The simulator has Electric Field, Circuit Lab, and Spectrum Builder tabs.
-- The Spectrum Builder is a draggable seven-band EM spectrum puzzle.
+- The simulator has Electric Field, Circuit Lab, and Spectrum Lab tabs.
+- The Spectrum Lab compares two EM sources and shows their combined field.
 - Short original audio effects play for taps, answers, unlocks, and completion.
 - The app is portrait everywhere else.
 - Progress and content are stored locally by default.
@@ -729,7 +733,7 @@ For each interface, include:
 - The visual style is cosmic, playful, and game-like.
 - Avatars are gender-neutral chibi characters.
 - Light mode uses a white patterned backdrop; dark mode uses blue cosmic surfaces on branded screens.
-- The current release is beta 17.
+- The current release is beta 18.
 - The test suite has 35 passing tests.
 - The analyzer is clean.
 
