@@ -4,7 +4,7 @@
 
 This document teaches another AI everything it needs to know about **EMQuest** before helping write a full Human-Computer Interaction (HCI) UI document, technical documentation, thesis section, user manual, or presentation. It describes what the app is, who uses it, what each screen does, how the learning progression works, what technologies it uses, and what rules must not be broken.
 
-The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.20+21**.
+The app is finished and deployable as of the current build. The current release is **EMQuest 1.0.0-beta.21+22**.
 
 ---
 
@@ -618,8 +618,8 @@ Tests cover:
 
 Current status:
 - `flutter analyze --no-pub`: clean.
-- `flutter test --no-pub`: **38 tests passing**.
-- Version: `1.0.0-beta.20+21`.
+- `flutter test --no-pub`: **39 tests passing**.
+- Version: `1.0.0-beta.21+22`.
 
 Useful commands:
 
@@ -635,8 +635,8 @@ flutter build web --release --no-pub
 ## 13. Deployment status and constraints
 
 ### Current artifacts
-- Android APK: `releases\EMQuest-v1.0.0-beta.20.apk`
-- APK SHA-256: `BC856A2399191DA5BD407A01E6CD26120A92792136F2542C1F78D197C683435A`
+- Android APK: `releases\EMQuest-v1.0.0-beta.21.apk`
+- APK SHA-256: `9036EAB4A9211F720C632E3D9B5316D844C5566BE1275690A2B83AC1C1F0071C`
 - Web build: `build\web`
 - Local web preview can be served on port 8080.
 
@@ -736,7 +736,7 @@ For each interface, include:
 - The visual style is cosmic, playful, and game-like.
 - Avatars are gender-neutral chibi characters.
 - Light mode uses a white patterned backdrop; dark mode uses blue cosmic surfaces on branded screens.
-- The current release is beta 20.
+- The current release is beta 21.
 - The test suite has 35 passing tests.
 - The analyzer is clean.
 

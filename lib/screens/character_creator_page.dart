@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/models.dart';
 import '../models/avatar_outfit.dart';
+import '../services/auth_service.dart';
+import '../services/sound_service.dart';
+import '../services/store.dart';
 import '../widgets/app_backdrop.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/avatar_backgrounds.dart';
@@ -138,6 +141,63 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
     0xFF2F8FD9, // blue
   ];
 
+  static const Map<String, int> _shopPrices = {
+    'hair:curly': 25,
+    'hair:braids': 30,
+    'top:jacket': 40,
+    'bottom:skirt': 30,
+    'shoes:boots': 25,
+    'backpack:cute': 35,
+    'accessory:catEars': 30,
+    'accessory:visor': 20,
+    'style:cyborg': 50,
+    'style:alien': 50,
+    'background:epic': 30,
+    'background:legendary': 50,
+  };
+
+  Account? get _me => AuthService.instance.current;
+
+  int? _price(String id) => _shopPrices[id];
+
+  bool _locked(String id) {
+    final price = _price(id);
+    if (price == null) return false;
+    final me = _me;
+    return me == null || !me.ownedCosmetics.contains(id);
+  }
+
+  Future<void> _choose(String id, VoidCallback apply) async {
+    final price = _price(id);
+    final me = _me;
+    if (price != null && me != null && !me.ownedCosmetics.contains(id)) {
+      if (me.progressPoints < price) {
+        _toast(
+          'You need ${price - me.progressPoints} more points to unlock this.',
+        );
+        return;
+      }
+      final updated = me.copyWith(
+        progressPoints: me.progressPoints - price,
+        ownedCosmetics: {...me.ownedCosmetics, id},
+      );
+      await AppStore.instance.updateAccount(updated);
+      AuthService.instance.current = updated;
+      if (!mounted) return;
+      SoundService.instance.unlock();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Unlocked for $price points!')));
+    }
+    if (!mounted) return;
+    setState(apply);
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   static const _accent = Color(0xFF33E1FF);
   static const _purple = Color(0xFF8B5CF6);
   static const _panelBorder = Color(0xFF2A3566);
@@ -232,6 +292,8 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
     required VoidCallback onTap,
     required Widget child,
     String? label,
+    bool locked = false,
+    int? price,
   }) => GestureDetector(
     onTap: onTap,
     child: AnimatedContainer(
@@ -242,7 +304,11 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         color: const Color(0xFF161F45),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: selected ? _accent : _panelBorder,
+          color: locked
+              ? Colors.amber.withValues(alpha: 0.7)
+              : selected
+              ? _accent
+              : _panelBorder,
           width: selected ? 2.5 : 1.4,
         ),
         boxShadow: selected
@@ -258,7 +324,13 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(height: 56, width: 56, child: Center(child: child)),
+          SizedBox(
+            height: 56,
+            width: 56,
+            child: Center(
+              child: Opacity(opacity: locked ? 0.45 : 1, child: child),
+            ),
+          ),
           if (label != null) ...[
             const SizedBox(height: 4),
             Text(
@@ -269,6 +341,27 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
                 fontSize: 10.5,
                 color: selected ? Colors.white : Colors.white70,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ],
+          if (locked && price != null) ...[
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lock, size: 10, color: Colors.amber.shade400),
+                  const SizedBox(width: 2),
+                  Text(
+                    '$price pts',
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: Colors.amber.shade400,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -351,7 +444,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final h in AvatarHair.values)
           _tile(
             selected: h == hair,
-            onTap: () => setState(() => hair = h),
+            locked: _locked('hair:${h.name}'),
+            price: _price('hair:${h.name}'),
+            onTap: () => _choose('hair:${h.name}', () => hair = h),
             label: _label(h),
             child: _thumb(h: h, size: 52),
           ),
@@ -373,7 +468,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final v in AvatarTop.values)
           _tile(
             selected: v == top,
-            onTap: () => setState(() => top = v),
+            locked: _locked('top:${v.name}'),
+            price: _price('top:${v.name}'),
+            onTap: () => _choose('top:${v.name}', () => top = v),
             label: _label(v),
             child: _thumb(t: v, size: 52),
           ),
@@ -382,7 +479,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final v in AvatarBottom.values)
           _tile(
             selected: v == bottom,
-            onTap: () => setState(() => bottom = v),
+            locked: _locked('bottom:${v.name}'),
+            price: _price('bottom:${v.name}'),
+            onTap: () => _choose('bottom:${v.name}', () => bottom = v),
             label: _label(v),
             child: _thumb(b: v, size: 52),
           ),
@@ -391,7 +490,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final v in AvatarShoes.values)
           _tile(
             selected: v == shoes,
-            onTap: () => setState(() => shoes = v),
+            locked: _locked('shoes:${v.name}'),
+            price: _price('shoes:${v.name}'),
+            onTap: () => _choose('shoes:${v.name}', () => shoes = v),
             label: _label(v),
             child: _thumb(sh: v, size: 52),
           ),
@@ -400,7 +501,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final v in AvatarBackpack.values)
           _tile(
             selected: v == backpack,
-            onTap: () => setState(() => backpack = v),
+            locked: _locked('backpack:${v.name}'),
+            price: _price('backpack:${v.name}'),
+            onTap: () => _choose('backpack:${v.name}', () => backpack = v),
             label: _label(v),
             child: _thumb(bag: v, size: 52),
           ),
@@ -428,7 +531,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final v in AvatarStyle.values)
           _tile(
             selected: v == style,
-            onTap: () => setState(() => style = v),
+            locked: _locked('style:${v.name}'),
+            price: _price('style:${v.name}'),
+            onTap: () => _choose('style:${v.name}', () => style = v),
             label: _label(v),
             child: _styleThumb(v, size: 52),
           ),
@@ -437,7 +542,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final v in AvatarAccessory.values)
           _tile(
             selected: v == accessory,
-            onTap: () => setState(() => accessory = v),
+            locked: _locked('accessory:${v.name}'),
+            price: _price('accessory:${v.name}'),
+            onTap: () => _choose('accessory:${v.name}', () => accessory = v),
             label: _label(v),
             child: _thumb(acc: v, size: 52),
           ),
@@ -483,7 +590,10 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         for (final bg in AvatarBackground.values)
           _tile(
             selected: bg == background,
-            onTap: () => setState(() => background = bg),
+            locked: _locked('background:${bg.name}'),
+            price: _price('background:${bg.name}'),
+            onTap: () =>
+                _choose('background:${bg.name}', () => background = bg),
             label: _label(bg),
             child: _bgThumb(bg, size: 56),
           ),
@@ -657,9 +767,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _stat('⭐', '12', 'Achievements'),
-                _stat('👥', '36', 'Friends'),
-                _stat('💖', '5', 'Followers'),
+                _stat('⭐', '${_me?.progressPoints ?? 0}', 'Points'),
+                _stat('🎨', '${_me?.ownedCosmetics.length ?? 0}', 'Designs'),
+                _stat('⚡', '${(_me?.progressPoints ?? 0) ~/ 100 + 1}', 'Level'),
               ],
             ),
           ],
@@ -897,9 +1007,9 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
         ),
         const Spacer(),
         if (!narrow) ...[
-          _currency('💎', '2,560'),
+          _currency('⭐', '${_me?.progressPoints ?? 0}'),
           const SizedBox(width: 10),
-          _currency('⭐', '18,420'),
+          _currency('🎨', '${_me?.ownedCosmetics.length ?? 0}'),
           const SizedBox(width: 14),
         ],
         IconButton(

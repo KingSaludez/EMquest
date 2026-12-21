@@ -1,6 +1,6 @@
 # EMQuest ⚡
 
-**Repository:** https://github.com/KingSaludez/educmerge
+**Repository:** https://github.com/KingSaludez/EMquest
 
 An electromagnetism learning app built with Flutter for Android phones and
 tablets (with Windows desktop available for development). Students follow an
@@ -58,9 +58,9 @@ Scan this QR code to download the latest Android APK:
 ![EMQuest APK download QR](docs/EMQuest-app-download-QR.png)
 
 Direct link:
-[Download the latest EMQuest APK](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-latest.apk)
+[Download the latest EMQuest APK](https://github.com/KingSaludez/EMquest/raw/release-assets/EMQuest-latest.apk)
 
-The current Android build is `1.0.0-beta.20`. The APK is stored on the
+The current Android build is `1.0.0-beta.21`. The APK is stored on the
 `release-assets` branch so the source branch stays clean.
 
 ## Features

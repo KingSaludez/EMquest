@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'login_screen.dart';
 
@@ -6,9 +7,81 @@ import 'login_screen.dart';
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
+  static const _apkUrl =
+      'https://github.com/KingSaludez/EMquest/raw/release-assets/EMQuest-latest.apk';
+
+  Future<void> _openApk(BuildContext context) async {
+    final opened = await launchUrl(
+      Uri.parse(_apkUrl),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the download link.')),
+      );
+    }
+  }
+
+  void _showQr(BuildContext context) {
+    final outer = context;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Get EMQuest'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/apk_download_qr.png',
+              width: 220,
+              height: 220,
+              filterQuality: FilterQuality.high,
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Scan with your phone camera to download the Android APK.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            const SelectableText(
+              _apkUrl,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 10),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'On iPhone or iPad, open this website in Safari and choose '
+              'Add to Home Screen.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _openApk(outer);
+            },
+            icon: const Icon(Icons.download),
+            label: const Text('Open download'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final outlined = OutlinedButton.styleFrom(
+      foregroundColor: Colors.white,
+      side: const BorderSide(color: Colors.white54),
+    );
 
     return Scaffold(
       body: Stack(
@@ -35,7 +108,7 @@ class WelcomeScreen extends StatelessWidget {
             excludeFromSemantics: true,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
-          // Bottom scrim keeps the tagline and button readable over the art.
+          // Bottom scrim keeps the tagline and buttons readable over the art.
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -52,12 +125,12 @@ class WelcomeScreen extends StatelessWidget {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Semantics(
-                    label: 'EMQuest — Master Electricity and Magnetism',
+                    label: 'EMQuest - Master Electricity and Magnetism',
                     child: ExcludeSemantics(
                       child: Text(
                         'Master Electricity & Magnetism',
@@ -91,6 +164,38 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.bolt),
                     label: const Text('Get Started'),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: OutlinedButton.icon(
+                          style: outlined,
+                          onPressed: () => _openApk(context),
+                          icon: const Icon(Icons.android, size: 18),
+                          label: const Text('Android APK'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white54),
+                          minimumSize: const Size(52, 40),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: () => _showQr(context),
+                        child: const Icon(Icons.qr_code_2, size: 20),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'iPhone or iPad: open this site in Safari and choose '
+                    'Add to Home Screen.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                 ],
               ),

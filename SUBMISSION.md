@@ -2,7 +2,7 @@
 
 ## 1. GitHub repository
 
-https://github.com/KingSaludez/educmerge
+https://github.com/KingSaludez/EMquest
 
 The repository is public and contains:
 
@@ -16,9 +16,9 @@ The repository is public and contains:
 ## 2. Android APK
 
 - Required filename: `EMquest.apk`
-- Version: `1.0.0-beta.20+21`
-- Size: 62,189,851 bytes
-- SHA-256: `BC856A2399191DA5BD407A01E6CD26120A92792136F2542C1F78D197C683435A`
+- Version: `1.0.0-beta.21+22`
+- Size: 62,289,588 bytes
+- SHA-256: `9036EAB4A9211F720C632E3D9B5316D844C5566BE1275690A2B83AC1C1F0071C`
 
 Local copies:
 
@@ -28,7 +28,7 @@ Local copies:
 
 Stable public download:
 
-https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-latest.apk
+https://github.com/KingSaludez/EMquest/raw/release-assets/EMQuest-latest.apk
 
 The APK is generated with Flutter's release build and includes the Supabase
 cloud configuration. It is installable on Android devices that allow

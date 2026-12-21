@@ -907,6 +907,14 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                   ),
                 ),
                 Text(message, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  '+${_totalScore * 10} progress points',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: Colors.amber.shade800,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (isQuest) ...[
                   const SizedBox(height: 12),
                   Container(

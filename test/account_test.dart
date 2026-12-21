@@ -1,6 +1,9 @@
 import 'package:educ_app/models/avatar_outfit.dart';
 import 'package:educ_app/models/models.dart';
+import 'package:educ_app/services/auth_service.dart';
+import 'package:educ_app/services/store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('copyWith can switch a headwear style off again', () {
@@ -35,6 +38,7 @@ void main() {
       avatarHairColor: 0xFF7C4DFF,
       avatarBottom: AvatarBottom.skirt,
       avatarAccessory: AvatarAccessory.flower,
+      ownedCosmetics: {'hair:curly', 'top:jacket'},
     );
 
     final copy = Account.fromMap(account.toMap());
@@ -43,6 +47,7 @@ void main() {
     expect(copy.avatarHairColor, 0xFF7C4DFF);
     expect(copy.avatarBottom, AvatarBottom.skirt);
     expect(copy.avatarAccessory, AvatarAccessory.flower);
+    expect(copy.ownedCosmetics, containsAll(['hair:curly', 'top:jacket']));
   });
 
   test('old boy/girl saves migrate to a hair style', () {
@@ -62,5 +67,17 @@ void main() {
     final boy = Account.fromMap(legacy('boy'));
     expect(boy.avatarHair, AvatarHair.short);
     expect(boy.avatarHairColor, 0xFF2B2421);
+  });
+
+  test('new local account receives the 50-point welcome gift', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppStore.instance.init();
+    await AuthService.instance.createAccount(
+      username: 'giftuser',
+      password: 'quest123',
+      displayName: 'Gift User',
+      role: Role.student,
+    );
+    expect(AuthService.instance.current!.progressPoints, 50);
   });
 }

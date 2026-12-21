@@ -596,27 +596,31 @@ class _StudentDashboardState extends State<StudentDashboard> {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 760) {
-          return Column(
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(child: progressCard),
-                  const SizedBox(width: 12),
-                  Expanded(child: badgesCard),
-                ],
+              Expanded(
+                flex: 4,
+                child: Column(
+                  children: [
+                    progressCard,
+                    const SizedBox(height: 12),
+                    badgesCard,
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              characterCard,
+              const SizedBox(width: 12),
+              Expanded(flex: 5, child: characterCard),
             ],
           );
         }
         return Column(
           children: [
+            characterCard,
+            const SizedBox(height: 12),
             progressCard,
             const SizedBox(height: 12),
             badgesCard,
-            const SizedBox(height: 12),
-            characterCard,
           ],
         );
       },

@@ -58,6 +58,7 @@ class Account {
     this.avatarBackpack = AvatarBackpack.none,
     this.avatarBackground = AvatarBackground.none,
     this.progressPoints = 0,
+    this.ownedCosmetics = const <String>{},
   });
 
   final String id;
@@ -82,6 +83,7 @@ class Account {
   /// Scene background shown behind the character.
   final AvatarBackground avatarBackground;
   final int progressPoints;
+  final Set<String> ownedCosmetics;
 
   Map<String, dynamic> toMap() => {
     'id': id,
@@ -101,6 +103,7 @@ class Account {
     'avatarBackpack': avatarBackpack.name,
     'avatarBackground': avatarBackground.name,
     'progressPoints': progressPoints,
+    'ownedCosmetics': ownedCosmetics.toList(),
   };
 
   factory Account.fromMap(Map<String, dynamic> m) => Account(
@@ -141,6 +144,9 @@ class Account {
       m['avatarBackground'] as String? ?? 'none',
     ),
     progressPoints: m['progressPoints'] as int? ?? 0,
+    ownedCosmetics:
+        (m['ownedCosmetics'] as List?)?.cast<String>().toSet() ??
+        const <String>{},
   );
 
   Account copyWith({
@@ -162,6 +168,7 @@ class Account {
     AvatarBackpack? avatarBackpack,
     AvatarBackground? avatarBackground,
     int? progressPoints,
+    Set<String>? ownedCosmetics,
   }) => Account(
     id: id ?? this.id,
     username: username ?? this.username,
@@ -182,6 +189,7 @@ class Account {
     avatarBackpack: avatarBackpack ?? this.avatarBackpack,
     avatarBackground: avatarBackground ?? this.avatarBackground,
     progressPoints: progressPoints ?? this.progressPoints,
+    ownedCosmetics: ownedCosmetics ?? this.ownedCosmetics,
   );
 }
 

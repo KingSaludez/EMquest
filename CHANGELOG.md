@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-beta.21+22
+
+- Added search and social-sharing metadata for the web app.
+- Added an in-site Android APK download and QR dialog.
+- Moved the student character to the side/middle of the dashboard.
+- Added a points shop with locked avatar designs.
+- Added a 50-point welcome gift for new accounts.
+- Added visible progress-point rewards after quiz completion.
+- Improved the iOS/PWA install metadata.
+
 ## 1.0.0-beta.20+21
 
 - Changed lesson media from URL entry to real file selection.

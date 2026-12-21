@@ -140,6 +140,7 @@ class AuthService {
       password: password,
       displayName: displayName.trim().isEmpty ? clean : displayName.trim(),
       role: role,
+      progressPoints: 50,
     );
     await AppStore.instance.addAccount(account);
     current = account;
@@ -182,6 +183,10 @@ class AuthService {
       if (user == null) {
         throw AuthException('Could not create the account.');
       }
+      await client
+          .from('profiles')
+          .update({'progress_points': 50})
+          .eq('id', user.id);
       final row = await client
           .from('profiles')
           .select()
