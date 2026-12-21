@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.19+20
+
+- Added a larger character display to the student dashboard.
+- Added teacher-managed image and video URLs to every lesson section.
+- Added inline lesson image display with loading and error states.
+- Added a student video action that opens the teacher-provided link.
+- Added lesson media model support and tests.
+
 ## 1.0.0-beta.18+19
 
 - Replaced the spectrum matching game with an open-ended Spectrum Lab.

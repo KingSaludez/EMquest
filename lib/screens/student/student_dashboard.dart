@@ -527,14 +527,21 @@ class _StudentDashboardState extends State<StudentDashboard> {
       child: Row(
         children: [
           Container(
-            width: 88,
-            height: 88,
+            width: 132,
+            height: 150,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  theme.colorScheme.primaryContainer.withValues(alpha: 0.65),
+                  theme.colorScheme.tertiaryContainer.withValues(alpha: 0.45),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(24),
             ),
-            child: _avatar(student, 76),
+            child: _avatar(student, 118),
           ),
           const SizedBox(width: 14),
           Expanded(

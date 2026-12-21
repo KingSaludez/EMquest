@@ -220,15 +220,35 @@ class QuizQuestion {
 
 /// A section of lesson content.
 class LessonSection {
-  const LessonSection({required this.heading, required this.body});
+  const LessonSection({
+    required this.heading,
+    required this.body,
+    this.imageUrl,
+    this.videoUrl,
+  });
 
   final String heading;
   final String body;
 
-  Map<String, dynamic> toMap() => {'heading': heading, 'body': body};
+  /// Optional public image URL shown under the section text.
+  final String? imageUrl;
 
-  factory LessonSection.fromMap(Map<String, dynamic> m) =>
-      LessonSection(heading: m['heading'] as String, body: m['body'] as String);
+  /// Optional video URL opened by the student.
+  final String? videoUrl;
+
+  Map<String, dynamic> toMap() => {
+    'heading': heading,
+    'body': body,
+    'imageUrl': imageUrl,
+    'videoUrl': videoUrl,
+  };
+
+  factory LessonSection.fromMap(Map<String, dynamic> m) => LessonSection(
+    heading: m['heading'] as String,
+    body: m['body'] as String,
+    imageUrl: m['imageUrl'] as String?,
+    videoUrl: m['videoUrl'] as String?,
+  );
 }
 
 /// A lesson: title, emoji icon, and written sections.

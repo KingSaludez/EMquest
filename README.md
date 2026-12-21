@@ -58,7 +58,7 @@ Scan this QR code to download the latest Android APK:
 Direct link:
 [Download the latest EMQuest APK](https://github.com/KingSaludez/educmerge/raw/release-assets/EMQuest-latest.apk)
 
-The current Android build is `1.0.0-beta.18`. The APK is stored on the
+The current Android build is `1.0.0-beta.19`. The APK is stored on the
 `release-assets` branch so the source branch stays clean.
 
 ## Features
@@ -71,7 +71,8 @@ The current Android build is `1.0.0-beta.18`. The APK is stored on the
   first; each completed stage unlocks the next, and mastering Week 1 opens
   the rest of the dashboard plus Week 2
 - **Lessons** — 12 electromagnetism lessons: the 4 core EM labs (charge,
-  fields, circuits, magnetism) plus the 8 campaign weeks
+  fields, circuits, magnetism) plus the 8 campaign weeks; each section can
+  include a teacher-added image URL and video URL
 - **Quizzes** — 13 assessments, including the campaign missions and a mixed
   Grand Quiz
 - **Practice** — short starred drills with instant feedback

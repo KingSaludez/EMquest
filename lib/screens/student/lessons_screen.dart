@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/models.dart';
 import '../../services/store.dart';
@@ -128,6 +129,7 @@ class LessonReaderScreen extends StatelessWidget {
                   section.body,
                   style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
                 ),
+                _LessonMedia(section: section),
                 const SizedBox(height: 24),
               ],
               if (assessment != null) ...[
@@ -191,6 +193,88 @@ class LessonReaderScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LessonMedia extends StatelessWidget {
+  const _LessonMedia({required this.section});
+
+  final LessonSection section;
+
+  Future<void> _openVideo(BuildContext context) async {
+    final uri = Uri.tryParse(section.videoUrl ?? '');
+    if (uri == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The video link is not valid.')),
+      );
+      return;
+    }
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the video link.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final image = section.imageUrl?.trim() ?? '';
+    final video = section.videoUrl?.trim() ?? '';
+    if (image.isEmpty && video.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (image.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 280),
+                child: Image.network(
+                  image,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Container(
+                    padding: const EdgeInsets.all(20),
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.broken_image_outlined,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'The lesson image could not be loaded.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return const SizedBox(
+                      height: 120,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  },
+                ),
+              ),
+            ),
+          if (image.isNotEmpty && video.isNotEmpty) const SizedBox(height: 10),
+          if (video.isNotEmpty)
+            OutlinedButton.icon(
+              onPressed: () => _openVideo(context),
+              icon: const Icon(Icons.play_circle_outline),
+              label: const Text('Watch the lesson video'),
+            ),
+        ],
       ),
     );
   }

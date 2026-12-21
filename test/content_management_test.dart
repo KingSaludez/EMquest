@@ -1,6 +1,7 @@
 import 'package:educ_app/screens/teacher/manage_assessments_screen.dart';
 import 'package:educ_app/screens/teacher/manage_challenges_screen.dart';
 import 'package:educ_app/screens/teacher/manage_lessons_screen.dart';
+import 'package:educ_app/screens/teacher/lesson_editor_screen.dart';
 import 'package:educ_app/services/auth_service.dart';
 import 'package:educ_app/services/store.dart';
 import 'package:flutter/material.dart';
@@ -98,5 +99,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(AppStore.instance.assessments.length, before - 1);
+  });
+
+  testWidgets('teacher adds image and video media to a lesson section', (
+    tester,
+  ) async {
+    await _seedTeacher();
+    final lesson = AppStore.instance.lessons.first;
+    await tester.pumpWidget(
+      MaterialApp(home: LessonEditorScreen(lesson: lesson)),
+    );
+    await tester.pumpAndSettle();
+
+    final imageField = find.widgetWithText(TextField, 'Image URL (optional)');
+    final videoField = find.widgetWithText(TextField, 'Video URL (optional)');
+    expect(imageField, findsWidgets);
+    expect(videoField, findsWidgets);
+
+    await tester.enterText(imageField.first, 'https://example.com/diagram.png');
+    await tester.enterText(videoField.first, 'https://example.com/video');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = AppStore.instance.lessons.first.sections.first;
+    expect(saved.imageUrl, 'https://example.com/diagram.png');
+    expect(saved.videoUrl, 'https://example.com/video');
   });
 }

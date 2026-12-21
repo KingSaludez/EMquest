@@ -35,7 +35,12 @@ class _LessonEditorScreenState extends State<LessonEditorScreen> {
     if (existing != null && existing.sections.isNotEmpty) {
       for (final section in existing.sections) {
         _sections.add(
-          _SectionDraft(heading: section.heading, body: section.body),
+          _SectionDraft(
+            heading: section.heading,
+            body: section.body,
+            imageUrl: section.imageUrl ?? '',
+            videoUrl: section.videoUrl ?? '',
+          ),
         );
       }
     } else {
@@ -82,6 +87,12 @@ class _LessonEditorScreenState extends State<LessonEditorScreen> {
         LessonSection(
           heading: heading.isEmpty ? 'Overview' : heading,
           body: body,
+          imageUrl: draft.imageUrl.text.trim().isEmpty
+              ? null
+              : draft.imageUrl.text.trim(),
+          videoUrl: draft.videoUrl.text.trim().isEmpty
+              ? null
+              : draft.videoUrl.text.trim(),
         ),
       );
     }
@@ -231,16 +242,26 @@ class _LessonEditorScreenState extends State<LessonEditorScreen> {
 }
 
 class _SectionDraft {
-  _SectionDraft({String heading = '', String body = ''})
-    : heading = TextEditingController(text: heading),
-      body = TextEditingController(text: body);
+  _SectionDraft({
+    String heading = '',
+    String body = '',
+    String imageUrl = '',
+    String videoUrl = '',
+  }) : heading = TextEditingController(text: heading),
+       body = TextEditingController(text: body),
+       imageUrl = TextEditingController(text: imageUrl),
+       videoUrl = TextEditingController(text: videoUrl);
 
   final TextEditingController heading;
   final TextEditingController body;
+  final TextEditingController imageUrl;
+  final TextEditingController videoUrl;
 
   void dispose() {
     heading.dispose();
     body.dispose();
+    imageUrl.dispose();
+    videoUrl.dispose();
   }
 }
 
@@ -308,6 +329,28 @@ class _SectionCard extends StatelessWidget {
                     decoration: const InputDecoration(
                       labelText: 'Content',
                       alignLabelWithHint: true,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: draft.imageUrl,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'Image URL (optional)',
+                      hintText: 'https://example.com/diagram.png',
+                      prefixIcon: Icon(Icons.image_outlined),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: draft.videoUrl,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'Video URL (optional)',
+                      hintText: 'https://youtube.com/watch?v=...',
+                      prefixIcon: Icon(Icons.ondemand_video_outlined),
                       border: OutlineInputBorder(),
                     ),
                   ),
