@@ -1,5 +1,7 @@
 # EMQuest ⚡
 
+**Repository:** https://github.com/KingSaludez/educmerge
+
 An electromagnetism learning app built with Flutter for Android phones and
 tablets (with Windows desktop available for development). Students follow an
 8-week campaign, study lessons, take quizzes, practice drills, and play
@@ -105,7 +107,43 @@ release artifact and is intentionally not committed to the source repository.
 The web build is configured for Vercel through `vercel.json` and
 `tool/vercel_build.sh`. See `docs/DEPLOYMENT.md` for the submission checklist.
 
+## Setup
+
+Requirements:
+- Flutter 3.47.5 or newer
+- Android SDK for the APK build
+- Visual Studio C++ tools and Developer Mode only if running the Windows desktop target
+
+Install dependencies:
+
+```sh
+flutter pub get
+```
+
+Optional cloud backend configuration:
+
+```sh
+flutter run `
+  --dart-define=SUPABASE_URL=https://rnepbfpiqpqueuitecog.supabase.co `
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+```
+
+Without Supabase defines, the app uses its local mock backend. The database
+schema and storage setup are documented in `docs/SUPABASE_SETUP.md`.
+
 ## Run it
+
+Web preview:
+
+```sh
+flutter run -d chrome
+```
+
+Android device or emulator:
+
+```sh
+flutter run -d android
+```
 
 Android release build:
 
