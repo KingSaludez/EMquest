@@ -80,4 +80,45 @@ void main() {
     );
     expect(AuthService.instance.current!.progressPoints, 50);
   });
+
+  test('music volume persists across store reloads', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppStore.instance.init();
+    await AppStore.instance.setMusicVolume(0);
+    expect(AppStore.instance.musicVolume, 0);
+
+    await AppStore.instance.init();
+    expect(AppStore.instance.musicVolume, 0);
+  });
+
+  test('deleting an account cleans up groups, progress, and stages', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppStore.instance.init();
+    final student = AppStore.instance.students.first;
+    await AppStore.instance.addGroup(
+      Group(id: 'group-cleanup', name: 'Cleanup', memberIds: [student.id]),
+    );
+    await AppStore.instance.addProgress(
+      ProgressEntry(
+        id: 'progress-cleanup',
+        studentId: student.id,
+        activityTitle: 'Cleanup quiz',
+        kind: 'solo',
+        score: 1,
+        total: 1,
+        when: DateTime.now(),
+      ),
+    );
+    await AppStore.instance.completeQuestStage(student.id, 'quest-w1', 'learn');
+
+    await AppStore.instance.deleteAccount(student.id);
+
+    expect(AppStore.instance.accounts.any((a) => a.id == student.id), isFalse);
+    expect(AppStore.instance.groups, isEmpty);
+    expect(
+      AppStore.instance.progress.any((p) => p.studentId == student.id),
+      isFalse,
+    );
+    expect(AppStore.instance.questStagesFor(student.id, 'quest-w1'), isEmpty);
+  });
 }

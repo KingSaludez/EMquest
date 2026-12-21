@@ -32,6 +32,7 @@ class AppStore {
   static const _kRememberedUsername = 'emq.rememberedUsername';
   static const _kThemeMode = 'emq.themeMode';
   static const _kSoundEnabled = 'emq.soundEnabled';
+  static const _kMusicVolume = 'emq.musicVolume';
 
   late SharedPreferences _prefs;
 
@@ -40,6 +41,9 @@ class AppStore {
 
   /// Whether sound effects are enabled
   bool soundEnabled = true;
+
+  /// Background music volume, 0-100.
+  double musicVolume = 40;
 
   /// Notifies the app whenever the theme mode changes.
   final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(
@@ -75,6 +79,7 @@ class AppStore {
       themeMode = ThemeMode.system;
       themeNotifier.value = ThemeMode.system;
       soundEnabled = true;
+      musicVolume = 40;
       accounts = [
         Account(
           id: 'acc-teacher',
@@ -131,6 +136,7 @@ class AppStore {
     }
     themeNotifier.value = themeMode;
     soundEnabled = _prefs.getBool(_kSoundEnabled) ?? true;
+    musicVolume = (_prefs.getInt(_kMusicVolume) ?? 40).toDouble();
   }
 
   List<T> _readList<T>(String key, T Function(Map<String, dynamic>) from) {
@@ -183,6 +189,7 @@ class AppStore {
     );
     await _prefs.setInt(_kThemeMode, themeMode.index);
     await _prefs.setBool(_kSoundEnabled, soundEnabled);
+    await _prefs.setInt(_kMusicVolume, musicVolume.round());
     if (content) await _pushContent();
   }
 
@@ -393,6 +400,25 @@ class AppStore {
     await _persistAll();
   }
 
+  Future<void> deleteAccount(String id) async {
+    accounts.removeWhere((a) => a.id == id);
+    for (var i = groups.length - 1; i >= 0; i--) {
+      final remaining = groups[i].memberIds.where((m) => m != id).toList();
+      if (remaining.isEmpty) {
+        groups.removeAt(i);
+      } else {
+        groups[i] = Group(
+          id: groups[i].id,
+          name: groups[i].name,
+          memberIds: remaining,
+        );
+      }
+    }
+    progress.removeWhere((entry) => entry.studentId == id);
+    questStages.removeWhere((key, _) => key.startsWith('$id|'));
+    await _persistAll(content: true);
+  }
+
   // ---- Progress -----------------------------------------------------------
 
   List<ProgressEntry> progressFor(String studentId) =>
@@ -577,6 +603,11 @@ class AppStore {
   Future<void> setSoundEnabled(bool enabled) async {
     soundEnabled = enabled;
     await _prefs.setBool(_kSoundEnabled, enabled);
+  }
+
+  Future<void> setMusicVolume(double volume) async {
+    musicVolume = volume.clamp(0, 100);
+    await _prefs.setInt(_kMusicVolume, musicVolume.round());
   }
 
   String newId(String prefix) =>

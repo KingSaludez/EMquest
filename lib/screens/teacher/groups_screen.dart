@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config/app_config.dart';
 import '../../models/models.dart';
 import '../../services/store.dart';
 
@@ -259,6 +260,55 @@ class _GroupsScreenState extends State<GroupsScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _deleteAccount(Account account) async {
+    if (AppConfig.hasSupabase) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Cloud account'),
+          content: Text(
+            '${account.username} is managed by Supabase Auth. A teacher '
+            'cannot delete it from the app. You can remove them from your '
+            'groups here, or delete the account from the Supabase dashboard.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete account?'),
+        content: Text(
+          'Delete ${account.displayName} (${account.username})? Their groups, '
+          'scores, and quest progress on this device will also be removed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await AppStore.instance.deleteAccount(account.id);
+    if (!mounted) return;
+    setState(_rebuildIndex);
+    _toast('${account.username} deleted.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -362,10 +412,20 @@ class _GroupsScreenState extends State<GroupsScreen> {
                           '@${s.username} · '
                           '${_groupOfStudent[s.id] == null ? 'No group' : 'In ${_groupOfStudent[s.id]}'}',
                         ),
-                        secondary: IconButton(
-                          tooltip: 'View password',
-                          onPressed: () => _showPassword(s),
-                          icon: const Icon(Icons.visibility_outlined),
+                        secondary: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'View password',
+                              onPressed: () => _showPassword(s),
+                              icon: const Icon(Icons.visibility_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete account',
+                              onPressed: () => _deleteAccount(s),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
                         ),
                       ),
                   ],

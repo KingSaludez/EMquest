@@ -395,21 +395,37 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
               builder: (context, c) {
                 final wide = c.maxWidth > 760;
                 final questionArea = _buildQuestionArea(theme);
+                final showFeed = widget.mode != RunnerMode.solo;
                 if (!wide) {
+                  final feedHeight = (c.maxHeight * 0.30).clamp(110.0, 170.0);
                   return Column(
                     children: [
                       Expanded(child: questionArea),
-                      const SizedBox(height: 12),
-                      Expanded(child: _buildFeed(theme)),
+                      if (showFeed) ...[
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          key: const ValueKey('quiz-feed-panel'),
+                          height: feedHeight,
+                          child: _buildFeed(theme),
+                        ),
+                      ],
                     ],
                   );
                 }
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(flex: 3, child: questionArea),
-                    const SizedBox(width: 20),
-                    Expanded(flex: 2, child: _buildFeed(theme)),
+                    Expanded(flex: showFeed ? 3 : 1, child: questionArea),
+                    if (showFeed) ...[
+                      const SizedBox(width: 20),
+                      Expanded(
+                        flex: 1,
+                        child: KeyedSubtree(
+                          key: const ValueKey('quiz-feed-panel'),
+                          child: _buildFeed(theme),
+                        ),
+                      ),
+                    ],
                   ],
                 );
               },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
+import '../../services/music_service.dart';
 import '../../services/quest_progress.dart';
 import '../../services/sound_service.dart';
 import '../../services/store.dart';
@@ -28,6 +29,14 @@ class StudentDashboard extends StatefulWidget {
 }
 
 class _StudentDashboardState extends State<StudentDashboard> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => MusicService.instance.start(),
+    );
+  }
+
   Future<void> _open(Widget page) async {
     SoundService.instance.tap();
     await Navigator.push(
@@ -644,6 +653,16 @@ class _StudentDashboardState extends State<StudentDashboard> {
   }
 
   void _openAssessmentMenu(BuildContext context) {
+    final student = AuthService.instance.current!;
+    final group = AppStore.instance.groupForStudent(student.id);
+    final teamLabel = group == null
+        ? null
+        : group.memberIds.length == 2
+        ? 'Duo Mode'
+        : group.memberIds.length >= 3
+        ? 'Group Mode'
+        : 'Team';
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -662,6 +681,41 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+              if (group != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer
+                        .withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.groups),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Your assigned team',
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              '${group.name} · $teamLabel · '
+                              '${group.memberIds.length} members',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
               _ModeTile(
                 icon: Icons.bolt,

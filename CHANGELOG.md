@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-beta.24+25
+
+- Removed the live answer panel from Solo and Practice on phones.
+- Reduced the Duo/Group answer feed to a smaller panel.
+- Added a team lobby with online/ready states and a 5-1 countdown.
+- Added assigned-team information to the assessment chooser.
+- Added account deletion beside password viewing for local accounts.
+- Added looping background music with a persistent 0-100 volume slider.
+
 ## 1.0.0-beta.23+24
 
 - Made Duo and Group quizzes resolve immediately after the student answers.

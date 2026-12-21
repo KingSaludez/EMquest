@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/music_service.dart';
 import '../services/store.dart';
 
 /// Shows the quick-settings sheet (appearance + sound) as a bottom sheet.
@@ -23,6 +24,8 @@ class AppSettingsSheet extends StatefulWidget {
 }
 
 class _AppSettingsSheetState extends State<AppSettingsSheet> {
+  late double _musicVolume = AppStore.instance.musicVolume;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -82,6 +85,39 @@ class _AppSettingsSheetState extends State<AppSettingsSheet> {
               onChanged: (v) async {
                 await store.setSoundEnabled(v);
                 setState(() {});
+              },
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.music_note_outlined),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Background music',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                Text(
+                  '${_musicVolume.round()}%',
+                  style: theme.textTheme.labelLarge,
+                ),
+              ],
+            ),
+            Slider(
+              value: _musicVolume,
+              min: 0,
+              max: 100,
+              divisions: 20,
+              label: '${_musicVolume.round()}%',
+              onChanged: (value) {
+                setState(() => _musicVolume = value);
+                MusicService.instance.setVolume(value);
+              },
+              onChangeEnd: (value) async {
+                await store.setMusicVolume(value);
+                await MusicService.instance.start();
+                await MusicService.instance.setVolume(value);
               },
             ),
           ],

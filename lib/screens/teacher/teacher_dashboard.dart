@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
+import '../../services/music_service.dart';
 import '../../services/store.dart';
 import '../../widgets/app_backdrop.dart';
 import '../../widgets/settings_sheet.dart';
@@ -26,6 +27,14 @@ class TeacherDashboard extends StatefulWidget {
 }
 
 class _TeacherDashboardState extends State<TeacherDashboard> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => MusicService.instance.start(),
+    );
+  }
+
   /// Opens a management screen and refreshes the stats when it pops.
   Future<void> _open(BuildContext context, Widget page) async {
     await Navigator.push(

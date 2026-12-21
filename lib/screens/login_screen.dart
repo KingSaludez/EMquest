@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../config/app_config.dart';
 import '../../models/models.dart';
 import '../../services/auth_service.dart';
+import '../../services/music_service.dart';
 import '../../services/store.dart';
 import '../widgets/app_backdrop.dart';
 import 'student/student_dashboard.dart';
@@ -54,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    MusicService.instance.start();
     setState(() => _busy = true);
 
     final auth = AuthService.instance;

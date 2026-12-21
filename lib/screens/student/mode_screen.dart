@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../services/store.dart';
 import 'quiz_runner_screen.dart';
+import 'team_ready_screen.dart';
 
 enum ModeKind { duo, group }
 
@@ -180,15 +181,14 @@ class _PlayModeScreenState extends State<PlayModeScreen> {
                                             Navigator.pushReplacement(
                                               context,
                                               MaterialPageRoute<void>(
-                                                builder: (_) =>
-                                                    QuizRunnerScreen(
-                                                      title: a.title,
-                                                      questions: a.questions,
-                                                      mode: isDuo
-                                                          ? RunnerMode.duo
-                                                          : RunnerMode.group,
-                                                      mateNames: mates,
-                                                    ),
+                                                builder: (_) => TeamReadyScreen(
+                                                  group: group,
+                                                  assessment: a,
+                                                  mode: isDuo
+                                                      ? RunnerMode.duo
+                                                      : RunnerMode.group,
+                                                  mateNames: mates,
+                                                ),
                                               ),
                                             ),
                                         child: Text(

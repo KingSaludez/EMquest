@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../services/music_service.dart';
 import 'login_screen.dart';
 
 /// Opening screen: full-bleed EMQuest artwork with the entry button.
@@ -157,11 +158,14 @@ class WelcomeScreen extends StatelessWidget {
                       shadowColor: Colors.black54,
                       elevation: 8,
                     ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const LoginScreen(),
-                      ),
-                    ),
+                    onPressed: () {
+                      MusicService.instance.start();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LoginScreen(),
+                        ),
+                      );
+                    },
                     icon: const Icon(Icons.bolt),
                     label: const Text('Get Started'),
                   ),
