@@ -705,16 +705,20 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Text(
-                'RECENT ACTIVITY',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
+              Expanded(
+                child: Text(
+                  'RECENT ACTIVITY',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '${attempts.length} total',
                 style: TextStyle(

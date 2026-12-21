@@ -257,10 +257,14 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     _feed.add(entry);
     _groupAnswer ??= answerIndex; // First answer submitted is the group's.
 
-    final everyoneIn = _youAnswered || widget.mateNames.isEmpty
-        ? widget.mateNames.every((m) => _mateDelays[m] == null)
-        : false;
-    if (everyoneIn) _lockQuestion();
+    if (isYou) {
+      // Resolve as soon as the student answers so Duo/Group feels responsive.
+      _lockQuestion();
+    } else {
+      final everyoneIn =
+          _youAnswered && widget.mateNames.every((m) => _mateDelays[m] == null);
+      if (everyoneIn) _lockQuestion();
+    }
   }
 
   void _lockQuestion() {

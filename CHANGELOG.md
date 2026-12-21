@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.23+24
+
+- Made Duo and Group quizzes resolve immediately after the student answers.
+- Added a refresh action and backend refresh to the Duo/Group mode screen.
+- Added clear size-mismatch guidance with a switch between Duo and Group modes.
+- Added 320x568 small-phone layout coverage and fixed the teacher snapshot overflow.
+- Kept team member lists based on account IDs instead of display names.
+
 ## 1.0.0-beta.22+23
 
 - Added edit and confirmed delete actions to Manage Groups.
